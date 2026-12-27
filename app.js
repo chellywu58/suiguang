@@ -58,7 +58,7 @@ const sfx = {
   cast(c, n) { hiss(.5, .35, 5200); hiss(.35, .5, c === 0 ? 500 : 2600, .03); for (let i = 0; i < 7; i++) tone(1800 + Math.random() * 3600, .25 + Math.random() * .3, .025, 'sine', Math.random() * .22); CH[c].forEach((s, i) => { tone(semi(s), 1.1, .06, 'triangle', i * .05); if (n > 3) tone(semi(s + 12), 1.2, .04, 'triangle', .1 + i * .06); }); },
   hit() { tone(120, .4, .3, 'sine', 0, 45); hiss(.3, .2, 300); }, ice() { [24, 27, 31].forEach((s, i) => tone(semi(s), .5, .05, 'sine', i * .05)); }, ult() { BGM.duck(1.2); [-12, -5, 0, 7, 12, 19].forEach((s, i) => tone(semi(s), 1.6, .07, 'triangle', i * .06)); },
   war() { [0, .28, .5, .66, .78, .88, .97].forEach((t, i) => { tone(82 - (i % 2) * 14, .5, .1 + i * .025, 'sine', t, 44); hiss(.05 + i * .012, .12, 240, t); }); tone(65, 1.8, .34, 'sine', 1.12, 36); hiss(.22, 1, 420, 1.12); [-24, -17, -12, -9].forEach(n => tone(semi(n), 1.7, .045, 'sawtooth', 1.12)); },
-  bell() { toll(0, .62); toll(3.2, .7); }, turn() { bell(12, .05); }, no() { tone(150, .13, .12, 'triangle', 0, 110); },
+  bell() { toll(0, .62); toll(3.2, .7); }, turn() { bell(7, .1); bell(14, .13, .13); glass(26, .05, .15); }, nudge() { bell(14, .07); }, tick(n) { tone(n < 4 ? 1320 : 880, .07, n < 4 ? .16 : .1, 'triangle'); tone(110, .1, .12, 'sine', 0, 60); }, no() { tone(150, .13, .12, 'triangle', 0, 110); },
   win() { BGM.duck(3.2, .02); [0, 4, 7, 12, 16, 19, 24].forEach((s, i) => bell(s, .09, i * .13)); }, lose() { BGM.duck(2.2, .1); [7, 3, 0, -5].forEach((s, i) => tone(semi(s), .9, .09, 'triangle', i * .22)); },
 };
 for (const e of ['pointerdown', 'keydown', 'click']) document.addEventListener(e, wake, true);
@@ -168,7 +168,7 @@ function drawStatus() {
   mood();
   const g = seen(), s = G.seats[g.turn], you = solo() || G.mode === 'online' || G.mode === 'relay', d = pend.length ? base(g, g.turn) : 0;
   $('gRound').textContent = g.round >= D.BELL ? `第 ${g.round} 輪，威力 +2` : `第 ${g.round} 輪`;
-  const txt = g.over ? '光熄滅了' : !myTurn() ? (s.kind === 'ai' ? `${s.name}正在施法` : s.kind === 'net' ? `等${s.name}出手` : '') : g.ice[g.turn].some(x => x) && !pend.length ? '有玻璃結冰了，這回合不能用' : g.fresh ? `${you ? '輪到你' : `輪到${s.name}`}，嵌${g.left > 1 ? '兩' : '一'}片玻璃${g.turns ? '' : '（先手少一片）'}` : g.left === 1 && !pend.length ? '再嵌一片' : d ? `已湊成 ${d} 點傷害，再嵌一片就發動` : '再嵌一片，三片同色就發動';
+  const txt = g.over ? '光熄滅了' : !myTurn() ? (s.kind === 'ai' ? `${s.name}正在施法` : s.kind === 'net' ? `等${s.name}出手` : '') : g.ice[g.turn].some(x => x) && !pend.length ? '有玻璃結冰了，這回合不能用' : g.fresh ? `${you ? '輪到你' : `輪到${s.name}`}，${g.turns ? `嵌${g.left > 1 ? '兩' : '一'}片玻璃` : '先手只嵌一片'}` : g.left === 1 && !pend.length ? '再嵌一片' : d ? `已湊成 ${d} 點傷害，再嵌一片就發動` : '再嵌一片，三片同色就發動';
   // 小窗格：這回合還能嵌幾片
   const all = Math.max(g.left, pend.length + g.left), n = myTurn() ? all : 0; $('status').innerHTML = (n ? `<span aria-hidden="true" style="display:flex;gap:7px">${Array.from({ length: n }, (_, i) => `<i class="${i < g.left ? 'on' : ''}"></i>`).join('')}</span>` : '') + `<span>${esc(txt)}</span>`;
 }
@@ -186,7 +186,7 @@ async function pump() {
   if (my.g.over) return finish();
   const s = my.seats[my.g.turn];
   if (s.kind === 'ai') { await sleep(my.g.fresh ? 480 : 260); if (G !== my || !idle()) return; push(D.think(my.g, s.lv)); }
-  else if (s.kind === 'me' && my.g.fresh && my.log) sfx.turn();
+  else if (s.kind === 'me' && my.g.fresh) yourTurn(true);
   if (my.mode === 'relay') relayDock();
 }
 function push(a) {
@@ -226,6 +226,30 @@ async function play(ev, my, had) {
     else if (e.t === 'turn') { const f = $('me').dataset.k; drawAll(); if (f !== $('me').dataset.k) await nap(150); }
   }
 }
+/* ---------- 出手倒數與提醒 ----------
+   平常 30 秒，午夜鐘響後 20 秒；第一夜和連結接力不計時。線上時兩邊各自計時，單機時切出去或看說明會暫停。 */
+const limitOf = () => !G || G.g.over || G.mode === 'relay' || (G.mode === 'story' && G.ch === 0) ? 0 : G.g.round >= D.BELL ? 20 : 30;
+const NUDGE = 10000, TITLE = document.title; let nudges = 0, touchAt = 0, tickAt = Date.now(), shown = -1;
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touchAt = Date.now(); nudges = 0; }, true);
+/* 輪到你：大字、鈴聲、震動、手牌依序跳一下 */
+function yourTurn(first) {
+  touchAt = Date.now(); nudges = first ? 0 : nudges + 1; const n = G.seats[G.g.turn].name; if (first || nudges % 2 === 0) { say(solo() ? '換你出手' : `換${n}`, 1150); sfx.turn(); } else sfx.nudge(); buzz(first ? [35, 60, 35] : [60, 50, 60]);
+  if (!calm.matches) { [...$('hand').children].forEach((b, i) => { if (!b.disabled) b.animate([{ translate: '0 0' }, { translate: '0 -16px', offset: .4 }, { translate: '0 0', offset: .75 }, { translate: '0 -4px', offset: .87 }, { translate: '0 0' }], { duration: 620, delay: i * 90, easing: 'ease-out' }); }); $('me').animate([{ boxShadow: '0 0 0 0 #fbf1e2cc' }, { boxShadow: '0 0 0 14px #fbf1e200' }], { duration: 900, iterations: 2 }); }
+}
+function clock() {
+  const now = Date.now(), dt = now - tickAt; tickAt = now; const el = $('clock'), my = G, wait = !!my && !my.g.over && !$('game').hidden && idle(), on = wait && mine();
+  document.title = document.hidden && on && Math.floor(now / 1000) % 2 ? '● 換你出手' : TITLE;
+  const lim = wait && my.seats[my.g.turn].kind !== 'ai' ? limitOf() * 1000 : 0; el.hidden = !lim; if (my && my.nth !== my.g.turns) { my.nth = my.g.turns; my.spent = 0; shown = -1; }
+  const live = wait && (my.mode === 'online' || (!document.hidden && !$('dlg').open));
+  if (on && live && !document.hidden && now - touchAt > NUDGE && !$('dlg').open) yourTurn(false);
+  if (!lim) { $('mine').classList.remove('rush'); return; }
+  // 切出去很久才回來，至少留 5 秒給你
+  if (live) my.spent = dt > 2500 && on ? Math.max(my.spent, Math.min(my.spent + dt, lim - 5000)) : my.spent + dt;
+  const rest = Math.max(0, lim - my.spent), n = Math.ceil(rest / 1000), hot = n <= 8; el.style.setProperty('--k', rest / lim); el.classList.toggle('hot', hot); $('mine').classList.toggle('rush', hot && on);
+  if (n !== shown) { shown = n; el.firstChild.textContent = n; el.setAttribute('aria-label', `剩 ${n} 秒`); if (hot && n) { if (!calm.matches) el.animate([{ scale: 1.35 }, { scale: 1 }], { duration: 320, easing: 'ease-out' }); if (on && !document.hidden) { sfx.tick(n); if (n < 4) buzz(25); } } }
+  if (!rest && on) { if (drag) { if (drag.el) drag.el.remove(); drag = null; } toast('時間到，電腦幫你嵌'); push(pend.join('') + D.think(seen(), 1)); }
+}
+setInterval(clock, 200);
 let sayA = null;
 function say(t, ms) { const s = $('say'); s.textContent = t; if (sayA) sayA.cancel(); sayA = s.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'scale(1.08)', offset: .18 }, { opacity: 1, transform: 'none', offset: .72 }, { opacity: 0, transform: 'scale(1.15)' }], { duration: ms }); }
 
@@ -256,7 +280,7 @@ function help() {
   <li><span class="pic">${pic(0)}${pic(0)}${pic(0)}</span><span><b>三片同色</b>相連就碎成魔法，越多越強。對手放的也能用。</span></li>
   <li><span class="pic">${pic(1)}${pic(4)}${pic(1)}</span><span>稜鏡什麼顏色都能連，連起兩色就是雙重施法。</span></li></ol>
   <div class="sp">${[0, 1, 2, 3].map(c => `<div>${pic(c)}<span><b>${SPELL[c][0]}</b>${SPELL[c][1]}</span></div>`).join('')}</div>
-  <p style="text-align:left">碎滿 ${D.NEED} 片就能放大魔法。先把對手的生命打到 0 就贏。</p><p class="credit">配樂：<a href="https://incompetech.com" target="_blank" rel="noopener">Kevin MacLeod</a>，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，${BGM.LIST.map(x => x[2]).join('、')}，音量與長度有調整。鐘聲：巴黎聖母院，Mxsmanic 錄音（CC0）</p><button class="main" data-act="closeDlg">懂了</button>`);
+  <p style="text-align:left">碎滿 ${D.NEED} 片就能放大魔法。先把對手的生命打到 0 就贏。每回合 30 秒，午夜鐘響後剩 20 秒，時間到由電腦代嵌。</p><p class="credit">配樂：<a href="https://incompetech.com" target="_blank" rel="noopener">Kevin MacLeod</a>，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，${BGM.LIST.map(x => x[2]).join('、')}，音量與長度有調整。鐘聲：巴黎聖母院，Mxsmanic 錄音（CC0）</p><button class="main" data-act="closeDlg">懂了</button>`);
 }
 
 /* ---------- 連結接力 ---------- */
