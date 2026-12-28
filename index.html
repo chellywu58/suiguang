@@ -181,6 +181,7 @@ html{overflow-x:clip}#play{overflow:clip}.abl{text-wrap:pretty}
 .node.mid.now::before,.node.boss.now::before{inset:-26px;border-radius:0;background:radial-gradient(closest-side,var(--c),#0000);z-index:-1}.node.boss:not(.lock)>img:first-child{filter:drop-shadow(0 0 14px var(--c)) drop-shadow(0 3px 6px #000b)}
 .vs{display:grid;grid-template-columns:128px minmax(0,1fr);gap:18px;align-items:center;text-align:left}.vs img{width:100%;display:block;filter:drop-shadow(0 6px 14px #000a)}.vs small{color:var(--soft);font-size:15px}.vs h2{font-size:32px}.vs p{font-size:16px;line-height:1.5;text-wrap:balance}.vs .hpn{margin-top:4px}.vs .hpn b{font-size:24px;font-variant-numeric:lining-nums}.vs .stars{justify-content:start}.vs.boss small{color:var(--gold)}.vs.boss img{filter:drop-shadow(0 0 16px #ffc13d80)}
 .trs2{list-style:none;display:grid;gap:7px;text-align:left;font-size:16px;line-height:1.45;border-block:1px solid var(--hair);padding:11px 0}.trs2 li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}.trs2 b{min-width:3.2em;white-space:nowrap}.trs2 i{font-style:normal;margin-left:6px;padding:0 7px;border-radius:10px;background:var(--gold);color:var(--ink);font-size:13px}
+.box:has(>.vs)>.main{position:sticky;bottom:12px;z-index:4;box-shadow:0 16px 0 6px #17101bf5,0 -3px 9px 1px #17101ba6}@media(max-width:600px) and (max-height:780px){.vs{grid-template-columns:96px minmax(0,1fr)}.vs h2{font-size:27px}.box:has(>.vs){gap:10px;padding-top:16px;padding-bottom:14px}.box:has(>.vs) .trs2{gap:4px;padding:8px 0;font-size:15px;line-height:1.4}.box:has(>.vs) .mages{--w:50px}.box:has(>.vs) .ups{font-size:14px;line-height:1.4}}
 .ups{font-size:15px;line-height:1.5;color:var(--soft)}
 .boons{display:grid;gap:10px}.boons button{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;align-items:center;text-align:left;padding:10px 16px 10px 14px;border-radius:20px;background:#fff6e012;box-shadow:inset 0 0 0 1px var(--hair);line-height:1.45;transition:background .2s,transform .3s var(--spring)}.boons button:active{transform:scale(.97);background:#fff6e033}.boons img{width:100%;display:block}.boons b{display:block;font-size:20px}
 .chr{display:flex;align-items:center;gap:8px;min-width:0}.chr small{display:flex;gap:5px;margin-left:auto;font-size:13px;line-height:1.1;color:#ffd9a0;white-space:nowrap;overflow:hidden}
@@ -1164,6 +1165,7 @@ function sparks(b, e) {
   for (let i = 0; i < 9; i++) { const s = document.createElement('i'), a = i / 9 * 6.283 + Math.random() * .5, d = 26 + Math.random() * 46, z = 11 + Math.random() * 15; s.style.cssText = `width:${z}px;height:${z}px;margin:${-z / 2}px`; box.append(s); s.animate([{ transform: 'scale(.2)', opacity: 1, easing: 'cubic-bezier(.2,.7,.3,1)' }, { transform: `translate(${Math.cos(a) * d * .8}px,${Math.sin(a) * d * .8}px) scale(1) rotate(30deg)`, opacity: 1, offset: .45 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 14}px) scale(0) rotate(70deg)`, opacity: 0 }], { duration: 620 + Math.random() * 320, fill: 'forwards' }); }
   setTimeout(() => box.remove(), 1000);
 }
+addEventListener('click', e => { if (Date.now() - swapAt < 450 && e.isTrusted && e.target.closest('#dlg')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const a = b.dataset.act; if (['cell', 'hand', 'undo', 'ult', 'sound', 'bgm', 'mage', 'song'].includes(a)) return void (a === 'mage' && sparks(b, {})); say1(UI[KIND[a] || 'soft']); if (b.matches('.main,.alt,.modes button')) sparks(b, e); }, true);
 /* 電腦：滑過按鈕和空格時輕輕響一下 */
 if (matchMedia('(hover:hover)').matches) { let last = null; document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('button'); if (b === last) return; last = b; if (b && !b.disabled && b.dataset.act !== 'cell' && live()) UI.over(b.matches('.main') ? 12 : 19 + [...b.parentElement.children].indexOf(b) * 2); });
@@ -1184,7 +1186,8 @@ const buzz = x => { try { navigator.vibrate && me.sound && (!navigator.userActiv
 let toastT = 0;
 function toast(s) { const t = $('toast'); t.textContent = s; try { t.hidePopover(); t.showPopover(); } catch (e) {} void t.offsetWidth; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
 function show(v) { for (const x of ['home', 'map', 'story', 'setup', 'online', 'game']) $(x).hidden = x !== v; if (v !== 'game') bare(); if (v === 'home') drawHome(); place(); mood(); }
-function dialog(html) { const d = $('dlg'); d.innerHTML = `<div class="box">${html}</div>`; if (!d.open) d.showModal(); d.scrollTop = 0; }
+let swapAt = 0; // 視窗換內容的瞬間不收點擊，免得連點兩下誤選
+function dialog(html) { const d = $('dlg'); if (d.open) { swapAt = Date.now(); requestAnimationFrame(() => requestAnimationFrame(() => swapAt = Date.now())); } d.innerHTML = `<div class="box">${html}</div>`; if (!d.open) d.showModal(); d.scrollTop = 0; }
 const closeDlg = () => { if ($('dlg').open) $('dlg').close(); };
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) closeDlg(); });
 async function copy(text) {
@@ -1223,7 +1226,7 @@ const setMage = box => { box.style.setProperty('--i', me.f); box.querySelectorAl
 const mageSay = () => { const s = MAGE[me.f]; return `<b>${s.kind} ${s.name}</b><br>${s.tip}<br>大魔法「${s.ult}」：${s.utip}`; }, magePow = () => `<b>${MAGE[me.f].ult}</b>${MAGE[me.f].utip}`;
 /* 換人：光框滑過去、到位時漾開一圈，文字柔柔換上 */
 function swapMage(f, box, text, html) {
-  const same = f === me.f; me.f = f; keep(); say1(ELEM[f]); setMage(box); if (same) return; text.innerHTML = html(); if (calm.matches) return;
+  const same = f === me.f; me.f = f; const h = document.querySelector('#lvNow .here'); if (h) h.src = FACE[f];  keep(); say1(ELEM[f]); setMage(box); if (same) return; text.innerHTML = html(); if (calm.matches) return;
   text.getAnimations().forEach(a => a.cancel()); text.animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' });
   const w = box.querySelector('.halo em'); w.getAnimations().forEach(a => a.cancel()); w.animate([{ opacity: 0, transform: 'scale(1)' }, { opacity: .95, transform: 'scale(1.02)', offset: .25 }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 760, delay: 170, easing: 'cubic-bezier(.2,.6,.3,1)' });
 }
@@ -1405,7 +1408,7 @@ async function finish() {
   const v = Array(19).fill(-1); (won || !one ? sfx.win : sfx.lose)(); say(one ? (won ? '勝利' : '光熄滅了') : `${G.seats[w].name}獲勝`, 1900);
   if (won || !one) for (const i of [0, ...D.ALL.slice(1)]) { v[i] = i ? (i % 3 ? g.fl[w] : (g.fl[w] + 3) % 4) : 4; GFX.drop(i, v[i]); await sleep(calm.matches ? 5 : 55); if (G !== my) return; }
   await sleep(900); if (G !== my) return; $('again').hidden = false; place(); G.end = `<div class="lead"><canvas id="keep" width="520" height="520" role="img" aria-label="這一局放過的魔法排成的玫瑰窗"></canvas><div><img src="${FACE[g.fl[hero]]}" alt=""><h2>${one ? (won ? '守住了<wbr>這扇窗' : `${esc(G.seats[w].name)}贏了`) : `${esc(G.seats[w].name)}贏了`}</h2><small>由這局的魔法拼成</small></div></div>${extra}
-  <div class="facts"><div><b>${g.cast[hero]}</b>次施法</div><div><b>${g.best[hero]}</b>最強一擊</div><div><b>${g.round}</b>輪結束</div></div>${btn}<div class="row">${side}<button class="alt" data-act="${G.mode === 'online' ? 'leaveOnline' : G.mode === 'road' ? 'map' : 'toHome'}">${G.mode === 'online' ? '離開房間' : G.mode === 'road' ? '回地圖' : '回首頁'}</button></div>`; result();
+  <div class="facts"><div><b>${g.cast[hero]}</b>次施法</div><div><b>${g.best[hero]}</b>最強一擊</div><div><b>${g.round}</b>輪結束</div></div>${btn}<div class="row">${side}<button class="${btn ? 'alt' : 'main'}" data-act="${G.mode === 'online' ? 'leaveOnline' : G.mode === 'road' ? 'map' : 'toHome'}">${G.mode === 'online' ? '離開房間' : G.mode === 'road' ? '回地圖' : '回首頁'}</button></div>`; result();
   // 星星一顆顆落下：清脆一聲，迸出光點
   if (won && G.mode === 'road') $('dlg').querySelectorAll('.stars.big .on').forEach((s, k) => { glass(12 + k * 5, .12, .42 + k * .24); setTimeout(() => { if (G !== my || !s.isConnected) return; buzz(12); sparks(s, {}); setTimeout(() => s.isConnected && sparks(s, {}), 120); }, calm.matches ? 0 : 430 + k * 240); });
 }
@@ -1494,7 +1497,7 @@ function endRoad(won, g) { // 回傳結算畫面要放的東西
   const R = RD(), n = G.lvl, l = ROAD[n], more = n + 1 < ROAD.length;
   if (!won) { R.fail = { n, k: R.fail && R.fail.n === n ? R.fail.k + 1 : 1 }; const left = g.hp[1]; return { extra: `<p>${left < 5 ? `${FOE[l.e][0]}只剩 ${left} 點生命，就差一點。` : traits().includes('doom') ? '記得看對手頭像上的倒數，一回合打出 6 點就能打斷。' : '換一位巫師，也許剛好剋住對手。'}下一次你會多 ${helpUp(n)} 點生命。</p>`, btn: `<button class="main" data-act="lvGo" data-v="${n}">再戰一次</button>`, side: `<button class="alt" data-act="lv" data-v="${n}">換巫師</button>` }; }
   const st = starsOf(g), first = n === R.st.length; if (first) R.st.push(st); else R.st[n] = Math.max(R.st[n], st); R.fail = null; R.offer = null;
-  return { stars: st, extra: `${starRow(st, 'big')}${st < 3 ? `<p>剩 ${Math.ceil(g.max[0] * (st < 2 ? .3 : .6))} 點以上的生命就有${st < 2 ? '兩' : '三'}顆星。</p>` : ''}${first && l.boss ? `<p>${more ? `${CHAP[(n + 1) / PER][0]}的門打開了。` : '燈全亮了。無光者放下手，第一次看見自己的影子。'}</p>` : ''}`, btn: owed() ? '<button class="main" data-act="boonOpen">領取祝福</button>' : more ? `<button class="main" data-act="lv" data-v="${n + 1}">下一關：${FOE[ROAD[n + 1].e][0]}</button>` : '<button class="main" data-act="map">回地圖</button>', side: '' };
+  return { stars: st, extra: `${starRow(st, 'big')}${st < 3 ? `<p>剩 ${Math.ceil(g.max[0] * (st < 2 ? .3 : .6))} 點以上的生命就有${st < 2 ? '兩' : '三'}顆星。</p>` : ''}${first && l.boss ? `<p>${more ? `${CHAP[(n + 1) / PER][0]}的門打開了。` : '燈全亮了。無光者放下手，第一次看見自己的影子。'}</p>` : ''}`, btn: owed() ? '<button class="main" data-act="boonOpen">領取祝福</button>' : more ? `<button class="main" data-act="lv" data-v="${n + 1}">下一關：${FOE[ROAD[n + 1].e][0]}</button>` : '', side: '' };
 }
 /* ---------- 連結接力 ---------- */
 const relayId = s => `${s.seed.toString(36)}-${s.fl.join('')}`, relayCode = () => `r-${relayId(G.start)}-${G.target}`, relayMem = () => load('relay', {});
