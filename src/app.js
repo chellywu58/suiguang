@@ -202,7 +202,7 @@ function putAt(i) {
   pend.push(a); G.at = Date.now() - 200; if (more) { pick = -1; drawAll(); return true; } return push(pend.join(''));
 }
 const boxOf = p => (p === low ? $('me') : $('foe')).querySelector('.face').getBoundingClientRect(), mid = p => { const r = boxOf(p); return [r.left + r.width / 2, r.top + r.height / 2]; };
-function float(p, txt, col) { const r = (p === low ? $('me') : $('foe')).querySelector('.hp').getBoundingClientRect(), e = document.createElement('div'); e.className = 'num'; e.textContent = txt; e.style.cssText = `left:${Math.min(innerWidth - 90, r.left - 26)}px;top:${r.top - 8}px;color:${col}`; document.body.append(e); const a = e.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1.25)', opacity: 1, offset: .2 }, { transform: 'translateY(-10px)', opacity: 1, offset: .7 }, { transform: `translateY(-34px)`, opacity: 0 }], { duration: 1100 }); a.onfinish = a.oncancel = () => e.remove(); }
+function float(p, txt, col) { const r = (p === low ? $('me') : $('foe')).querySelector('.hp').getBoundingClientRect(), e = document.createElement('div'); e.className = 'num'; e.textContent = txt; e.style.cssText = `right:${innerWidth - r.left + 7}px;top:${r.top + r.height / 2 - 27}px;color:${col}`; document.body.append(e); const a = e.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1.25)', opacity: 1, offset: .2 }, { transform: 'translateY(-10px)', opacity: 1, offset: .7 }, { transform: `translateY(-34px)`, opacity: 0 }], { duration: 1100 }); a.onfinish = a.oncancel = () => e.remove(); }
 const jolt = p => { if (!calm.matches) (p === low ? $('me') : $('foe')).animate([[7, 0], [-7, 2], [5, -2], [-3, 0], [0, 0]].map(([a, b]) => ({ transform: `translate(${a}px,${b}px)` })), { duration: 340 }); };
 async function play(ev, my, had) {
   const nap = ms => sleep(ms * (calm.matches ? .4 : 1)); let hp = null, two = 0;
@@ -277,6 +277,8 @@ async function finish() {
   if (won || !one) for (const i of [0, ...D.ALL.slice(1)]) { v[i] = i ? (i % 3 ? g.fl[w] : (g.fl[w] + 3) % 4) : 4; GFX.drop(i, v[i]); await sleep(calm.matches ? 5 : 55); if (G !== my) return; }
   await sleep(900); if (G !== my) return; $('again').hidden = false; place(); G.end = `<div class="lead"><canvas id="keep" width="520" height="520" role="img" aria-label="這一局放過的魔法排成的玫瑰窗"></canvas><div><img src="${FACE[g.fl[hero]]}" alt=""><h2>${one ? (won ? '守住了<wbr>這扇窗' : `${esc(G.seats[w].name)}贏了`) : `${esc(G.seats[w].name)}贏了`}</h2><small>由這局的魔法拼成</small></div></div>${extra}
   <div class="facts"><div><b>${g.cast[hero]}</b>次施法</div><div><b>${g.best[hero]}</b>最強一擊</div><div><b>${g.round}</b>輪結束</div></div>${btn}<div class="row">${side}<button class="alt" data-act="${G.mode === 'online' ? 'leaveOnline' : G.mode === 'road' ? 'map' : 'toHome'}">${G.mode === 'online' ? '離開房間' : G.mode === 'road' ? '回地圖' : '回首頁'}</button></div>`; result();
+  // 星星一顆顆落下：清脆一聲，迸出光點
+  if (won && G.mode === 'road') $('dlg').querySelectorAll('.stars.big .on').forEach((s, k) => { glass(12 + k * 5, .12, .42 + k * .24); setTimeout(() => { if (G !== my || !s.isConnected) return; buzz(12); sparks(s, {}); setTimeout(() => s.isConnected && sparks(s, {}), 120); }, calm.matches ? 0 : 430 + k * 240); });
 }
 function result() { if (G && G.end) { dialog(G.end); GFX.keepsake($('keep'), G.g.path); } }
 function help() {
@@ -298,7 +300,8 @@ const faceOf = p => isFoe(p) ? FOEFACE[foeE()] : FACE[G.g.fl[p]], traits = () =>
 let laid = null; const maskOf = b => ({ du: b.map(() => 0), ic: b.map(() => 0), st: b.map(x => x === 8 ? 1 : 0), sh: b.map(x => x === 9 ? 1 : 0) });
 function paint(b, now) { const has = b.some(x => x > 4); if (has || laid) GFX.cover(has ? maskOf(b) : laid ? maskOf(b.map(() => -1)) : null); laid = has ? b.slice() : null; GFX.set(b.map(x => x > 4 ? -1 : x), now); }
 function bare() { laid = null; GFX.cover(null); }
-const starRow = (n, cls) => `<span class="stars ${cls || ''}" role="img" aria-label="${n} 顆星">${[1, 2, 3].map(k => `<svg viewBox="0 0 24 24" class="${k <= n ? 'on' : ''}" aria-hidden="true"><path d="M12 1.800l2.900 6.700 7.300.7-5.500 4.800 1.600 7.100L12 17.400l-6.300 3.700 1.600-7.100L1.800 9.200l7.300-.7z"/></svg>`).join('')}</span>`;
+const STAR_D = 'M12.00 2.00L14.93 8.57L22.08 9.32L16.74 14.14L18.23 21.18L12.00 17.58L5.77 21.18L7.26 14.14L1.92 9.32L9.07 8.57Z', STAR_F = '<path d="M12 12.600L12.00 2.00L14.93 8.57Z" fill="#fff3bd"/><path d="M12 12.600L14.93 8.57L22.08 9.32Z" fill="#ffb41f"/><path d="M12 12.600L22.08 9.32L16.74 14.14Z" fill="#ffd658"/><path d="M12 12.600L16.74 14.14L18.23 21.18Z" fill="#f08a00"/><path d="M12 12.600L18.23 21.18L12.00 17.58Z" fill="#ffcb3d"/><path d="M12 12.600L12.00 17.58L5.77 21.18Z" fill="#d97400"/><path d="M12 12.600L5.77 21.18L7.26 14.14Z" fill="#ffc02e"/><path d="M12 12.600L7.26 14.14L1.92 9.32Z" fill="#e88300"/><path d="M12 12.600L1.92 9.32L9.07 8.57Z" fill="#ffe589"/><path d="M12 12.600L9.07 8.57L12.00 2.00Z" fill="#ffa614"/>'; // 切成十個面的金色玻璃
+const starRow = (n, cls) => `<span class="stars ${cls || ''}" role="img" aria-label="${n} 顆星">${[1, 2, 3].map(k => `<i class="${k <= n ? 'on' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${k <= n ? STAR_F : ''}<path class="rim" d="${STAR_D}"/></svg>${k <= n && cls === 'big' ? `<b class="gl"></b>${'<u></u>'.repeat(4)}` : ''}</i>`).join('')}</span>`;
 const owed = () => Math.min(7, RD().st.length / STEP | 0) > RD().up.length;
 function goMap() { closeDlg(); G = null; drawMap(); show('map'); MAP.live(); const n = $('lvNow'); if (n) n.scrollIntoView({ block: 'center' }); }
 function drawMap() {
