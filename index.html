@@ -28,9 +28,16 @@
   <nav class="menu">
     <button class="main" data-act="backRoom" id="btnRoom" hidden></button>
     <button class="main" data-act="continue" id="btnContinue" hidden>繼續上一局</button>
+    <button class="main" data-act="map" id="btnMap"></button>
     <button class="main" data-act="story" id="btnStory"></button>
     <div class="modes"><button data-act="local" aria-label="同桌對決"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.500" cy="9" r="3.200"/><circle cx="18.500" cy="9" r="3.200"/><path d="M3.500 22c0-8 10.500-8 10.500 0 0-8 10.500-8 10.500 0"/></svg>同桌</button><button data-act="online" aria-label="線上房間"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 24V13C7 7.500 10 4.500 14 3c4 1.500 7 4.500 7 10v11zM3.500 24h21M17.500 15v.1"/></svg>線上</button><button data-act="relay" aria-label="連結接力"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16.500a4.500 4.500 0 0 0 6.600.4l3.400-3.400a4.600 4.600 0 0 0-6.500-6.500l-1.600 1.600M16 11.500a4.500 4.500 0 0 0-6.600-.4L6 14.500A4.600 4.600 0 0 0 12.500 21l1.600-1.600"/></svg>接力</button><button data-act="help" aria-label="怎麼玩"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 7.500C11 5 7 5 4 6v15.500c3-1 7-1 10 1.500 3-2.500 7-2.500 10-1.500V6c-3-1-7-1-10 1.500zM14 7.500V23"/></svg>玩法</button></div>
   </nav>
+</main>
+
+<main id="map" class="view" hidden>
+  <header class="bar"><button class="icon" data-act="home" aria-label="回首頁"></button><h2>光之旅</h2><span class="grow"></span><span id="mapSum"></span><button class="icon snd" type="button" popovertarget="snd" aria-label="聲音"></button></header>
+  <div class="scrolly" id="mapBox"><div id="road"></div></div>
+  <button class="main" id="mapGo" data-act="lvNow"></button>
 </main>
 
 <main id="story" class="view solid" hidden>
@@ -70,6 +77,8 @@
 <div id="snd" popover aria-label="聲音"><button type="button" role="switch" data-act="bgm"></button><button type="button" role="switch" data-act="sound"></button><div class="song"><button type="button" data-act="song" data-v="-1" aria-label="上一首"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="songName" aria-live="polite"></span><button type="button" data-act="song" data-v="1" aria-label="下一首"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
 <div id="toast" role="status" popover="manual"></div>
 <script src="engine.js"></script>
+<script src="quest.js"></script>
+<script src="levels.js"></script>
 <script src="gfx.js"></script>
 <script src="art.js"></script>
 <script src="story.js"></script>
