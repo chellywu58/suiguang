@@ -1,8 +1,8 @@
 /* 光之旅的四十場對戰。hp 敵人生命、e 敵人、lv 電腦程度、tr 能力、st 石塊、sh 影子、round 起始輪、mid 菁英、boss 魔王。由 tools/road.cjs 產生 */
 const ROAD = [
-  {hp: 12, e: 0, lv: 1},
-  {hp: 14, e: 1, lv: 1, st: 'bdf'},
-  {hp: 11, e: 0, lv: 1, tr: ['regen']},
+  {hp: 10, e: 0, lv: 1},
+  {hp: 11, e: 1, lv: 1, st: 'bdf'},
+  {hp: 10, e: 0, lv: 1, tr: ['regen']},
   {hp: 12, e: 1, lv: 1, tr: ['armor']},
   {hp: 12, e: 0, lv: 2, tr: ['rage'], mid: 1},
   {hp: 12, e: 1, lv: 2, tr: ['mason']},
