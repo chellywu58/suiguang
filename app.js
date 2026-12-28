@@ -125,7 +125,7 @@ function drawSetup() { $('seats').innerHTML = [0, 1].map(p => { const m = MAGE[s
 function startLocal() { save('setup', setup); begin({ mode: 'local', start: { seed: seedNew(), fl: setup.f.slice() }, seats: setup.f.map((f, p) => setup.k[p] ? { kind: 'ai', lv: setup.k[p], name: MAGE[f].name } : { kind: 'me', name: MAGE[f].name }) }); }
 
 /* ---------- 對局 ---------- */
-let KEYS = false; addEventListener('keydown', () => { KEYS = true; }, true); addEventListener('pointerdown', () => { KEYS = false; }, true);
+let KEYS = false; const keys = v => { KEYS = v; document.documentElement.classList.toggle('keys', v); }; addEventListener('keydown', () => keys(true), true); for (const e of ['pointerdown', 'touchstart']) addEventListener(e, () => keys(false), { capture: true, passive: true });
 let G = null, pick = -1, pend = [], low = 0; // pend：這回合先放、還能收回的第一片；low：畫面下方是誰
 const solo = () => G.seats.filter(s => s.kind === 'me').length === 1;
 const mySeat = () => G.seats.findIndex(s => s.kind === 'me');
