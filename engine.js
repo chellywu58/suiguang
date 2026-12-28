@@ -1,5 +1,7 @@
 /* 碎光：規則、電腦對手（畫面無關，網頁和測試共用）
    窗上 19 格：0 是中心，1–6 內圈，7–18 外圈。顏色 0 火 1 霜 2 森 3 星 4 稜鏡，-1 空。
+   闖關（s.m 有值）才有的東西：8 石塊、9 影子（佔格，旁邊有玻璃碎就會散）；
+     m.st / m.sh 開場的石塊與影子、m.tr 敵人能力、m.up 玩家的祝福、m.round 從第幾輪開始。沒有 s.m 時規則和原本完全一樣。
    行動：'0'–'2' 手牌位置 + 'a'–'s' 格子；'u' 大魔法。每回合嵌兩片，嵌完才結算；星光魔法再多嵌一片。 */
 const Glass = (() => {
   const N = 19, NEED = 6, BELL = 7, HP = [22, 22], POW = [0, 0, 0, 3, 6, 9, 13];
@@ -14,13 +16,16 @@ const Glass = (() => {
   }
   function create(s) {
     const hp = s.hp || [0, 2], g = { r: s.seed | 0, fl: s.fl, hp: [HP[0] + hp[0], HP[1] + hp[1]], hand: [[], []], ice: [[0, 0, 0], [0, 0, 0]], ch: [0, 0], bag: [[], []], b: Array(N).fill(-1), turn: 0, turns: 0, round: 1, used: false, left: 1, fresh: true, over: false, winner: -1, best: [0, 0], cast: [0, 0], path: [] };
-    g.max = g.hp.slice();
+    g.max = g.hp.slice(); const m = g.m = s.m || null;
+    if (m) { g.q = { doom: DOOM, dealt: 0, ward: 1, n: 0 }; if (m.round) g.round = m.round; if (up(g, 'charge')) g.ch[0] = 3; for (const c of m.st || '') g.b[c.charCodeAt(0) - 97] = 8; for (const c of m.sh || '') g.b[c.charCodeAt(0) - 97] = 9; }
+    const b0 = g.b.slice(), n0 = Math.min(8, 13 - b0.filter(x => x > 4).length);
     for (const p of [0, 1]) for (let i = 0; i < 3; i++) g.hand[p].push(take(g, p));
+    if (up(g, 'prism')) g.hand[0][2] = 4;
     // 開場先嵌八片，相鄰的不同色
-    for (let k = 0; k < 8;) { const i = Math.floor(next(g) * N), c = k % 4; if (g.b[i] < 0 && ADJ[i].every(x => g.b[x] !== c)) { g.b[i] = c; k++; } else if (next(g) < .02) { g.b.fill(-1); k = 0; } }
+    for (let k = 0; k < n0;) { const i = Math.floor(next(g) * N), c = k % 4; if (g.b[i] < 0 && ADJ[i].every(x => g.b[x] !== c)) { g.b[i] = c; k++; } else if (next(g) < .02) { g.b = b0.slice(); k = 0; } }
     return g;
   }
-  const clone = g => ({ ...g, hp: g.hp.slice(), hand: [g.hand[0].slice(), g.hand[1].slice()], ice: [g.ice[0].slice(), g.ice[1].slice()], ch: g.ch.slice(), bag: [g.bag[0].slice(), g.bag[1].slice()], b: g.b.slice(), best: g.best.slice(), cast: g.cast.slice(), path: g.path.slice() });
+  const clone = g => ({ ...g, hp: g.hp.slice(), hand: [g.hand[0].slice(), g.hand[1].slice()], ice: [g.ice[0].slice(), g.ice[1].slice()], ch: g.ch.slice(), bag: [g.bag[0].slice(), g.bag[1].slice()], b: g.b.slice(), best: g.best.slice(), cast: g.cast.slice(), path: g.path.slice(), q: g.q && { ...g.q } });
   function flood(b, i, c) { const s = [i], seen = new Set(s); while (s.length) for (const n of ADJ[s.pop()]) if (!seen.has(n) && (b[n] === c || b[n] === 4)) { seen.add(n); s.push(n); } return [...seen]; }
   /* 現在窗上（從 at 這幾格算起）連成三片以上的組 */
   function groups(b, at) {
@@ -29,13 +34,27 @@ const Glass = (() => {
     return out;
   }
   const ALL = [...Array(N).keys()];
-  const power = (g, p, s) => POW[Math.min(6, s.cells.length)] + (g.fl[p] === s.c ? 1 : 0) + (g.round >= BELL ? 2 : 0);
+  const tr = (g, k) => !!g.m && !!g.m.tr && g.m.tr.includes(k), up = (g, k) => !!g.m && !!g.m.up && g.m.up.includes(k), DOOM = 4, BREAK = 6;
+  const extra = (g, p, s) => !g.m ? 0 : p ? (tr(g, 'rage') && g.hp[1] * 2 <= g.max[1] ? 2 : 0) : (up(g, 'might') && g.fl[0] === s.c ? 1 : 0) + (up(g, 'crit') && s.cells.length > 4 ? 2 : 0);
+  const power = (g, p, s) => POW[Math.min(6, s.cells.length)] + (g.fl[p] === s.c ? 1 : 0) + (g.round >= BELL ? 2 : 0) + extra(g, p, s);
   /* 一道魔法的效果：[傷害, 回血, 結冰片數, 再一次] */
-  function effect(g, p, s) { const w = power(g, p, s), h = Math.ceil(w / 2); return s.c === 0 ? [w + 1, 0, 0, 0] : s.c === 1 ? [h + 1, 0, s.cells.length > 4 ? 2 : 1, 0] : s.c === 2 ? [h, h + 1, 0, 0] : [h, 0, 0, 1]; }
+  function effect(g, p, s) { const e = effect0(g, p, s); if (!p && tr(g, 'armor')) e[0] = Math.max(1, e[0] - 1); return e; }
+  function effect0(g, p, s) { const w = power(g, p, s), h = Math.ceil(w / 2); return s.c === 0 ? [w + 1, 0, 0, 0] : s.c === 1 ? [h + 1, 0, s.cells.length > 4 ? 2 : 1, 0] : s.c === 2 ? [h, h + 1, 0, 0] : [h, 0, 0, 1]; }
   const canUlt = g => !g.over && !g.used && g.fresh && g.ch[g.turn] >= NEED;
   const canPlace = (g, s, i) => !g.over && s >= 0 && s < 3 && i >= 0 && i < N && g.b[i] < 0 && g.hand[g.turn][s] >= 0 && !g.ice[g.turn][s];
-  function freeze(g, q, n) { const f = [0, 1, 2].filter(i => !g.ice[q][i]), out = []; while (n-- && f.length > 1) { const i = f.splice(Math.floor(next(g) * f.length), 1)[0]; g.ice[q][i] = 1; out.push(i); } return out; }
-  function hit(g, p, d, h) { const q = 1 - p; g.hp[q] = Math.max(0, g.hp[q] - d); g.hp[p] = Math.min(g.max[p], g.hp[p] + h); if (!g.hp[q] && !g.over) { g.over = true; g.winner = p; } }
+  function freeze(g, q, n) { if (!q && up(g, 'warm')) return []; const f = [0, 1, 2].filter(i => !g.ice[q][i]), out = []; while (n-- && f.length > 1) { const i = f.splice(Math.floor(next(g) * f.length), 1)[0]; g.ice[q][i] = 1; out.push(i); } return out; }
+  function hit(g, p, d, h) { const q = 1 - p; if (g.m && d) { if (p && g.q.ward && up(g, 'ward')) { g.q.ward = 0; d = Math.max(0, d - 4); } if (!p) g.q.dealt += d; } g.hp[q] = Math.max(0, g.hp[q] - d); g.hp[p] = Math.min(g.max[p], g.hp[p] + h); if (!g.hp[q] && !g.over) { g.over = true; g.winner = p; } }
+  /* 闖關：一方出完手之後，敵人的能力發動 */
+  function after(g, p, ev) {
+    const q = g.q, say = (k, o) => ev({ t: 'trait', k, ...o, b: g.b.slice(), hp: g.hp.slice() }), free = () => ALL.filter(i => g.b[i] < 0), any = l => l[Math.floor(next(g) * l.length)];
+    if (!p) { if (tr(g, 'doom') && q.dealt >= BREAK) { q.doom = DOOM + 1; say('broke', {}); } q.dealt = 0; return; }
+    q.n++;
+    if (tr(g, 'regen') && g.hp[1] < g.max[1]) { g.hp[1]++; say('regen', { h: 1 }); }
+    if (tr(g, 'mason') && q.n % 2 === 0 && free().length > 7) { const i = any(free()); g.b[i] = 8; say('mason', { i }); }
+    if (tr(g, 'dark')) { const sh = ALL.filter(i => g.b[i] === 9); if (sh.length) { hit(g, 1, Math.min(2, sh.length), 0); say('dark', { d: Math.min(2, sh.length), cells: sh }); if (g.over) return; } if (q.n % 2 && sh.length < 5 && free().length > 6) { const i = any(free()); g.b[i] = 9; say('shade', { i }); } }
+    if (tr(g, 'chill') && q.n % 2 === 0 ) { const s = freeze(g, 0, 1); if (s.length) say('chill', { s: s[0] }); }
+    if (tr(g, 'doom') && --q.doom <= 0) { q.doom = DOOM; hit(g, 1, 6, 0); say('doom', { d: 6 }); }
+  }
   function apply(g, a, out) {
     if (g.over) return false; const p = g.turn, q = 1 - p, ev = e => out && out.push(e);
     if (a === 'u') {
@@ -52,12 +71,15 @@ const Glass = (() => {
     for (const x of sp) {
       const [d, h, n, m] = effect(g, p, x); sum += d + h; if (m) more = true; for (const y of x.cells) gone.add(y);
       hit(g, p, d, h); const ice = n ? freeze(g, q, n) : []; g.cast[p]++; g.path.push([p, x.c, x.cells.length]); ev({ t: 'cast', p, c: x.c, cells: x.cells, d, h, ice, m, hp: g.hp.slice() });
+      if (!p && tr(g, 'thorn') && !g.over) { hit(g, 1, 1, 0); ev({ t: 'trait', k: 'thorn', d: 1, hp: g.hp.slice() }); }
     }
+    if (g.m && sp.length) { const near = [...new Set([...gone].flatMap(y => ADJ[y]))].filter(y => g.b[y] > 4); for (const y of near) g.b[y] = -1; if (near.length) ev({ t: 'crumble', cells: near }); if (!p && sp.length > 1 && up(g, 'leech') && !g.over) { g.hp[0] = Math.min(g.max[0], g.hp[0] + 2); ev({ t: 'trait', k: 'leech', h: 2, hp: g.hp.slice() }); } }
     if (sp.length) { for (const y of gone) g.b[y] = -1; g.ch[p] = Math.min(NEED, g.ch[p] + gone.size); g.best[p] = Math.max(g.best[p], sum); ev({ t: 'clear', cells: [...gone] }); }
     if (g.over) { ev({ t: 'over', p }); return true; }
     for (let k = 0; k < 3; k++) if (g.hand[p][k] < 0) { g.hand[p][k] = take(g, p); ev({ t: 'draw', p, s: k, c: g.hand[p][k] }); }
     if (g.b.filter(x => x < 0).length < 3) { g.b.fill(-1); ev({ t: 'full' }); }
     if (more) { g.left = 1; ev({ t: 'again', p }); return true; }
+    if (g.m) { after(g, p, ev); if (g.over) { ev({ t: 'over', p: g.winner }); return true; } }
     g.ice[p] = [0, 0, 0]; g.turn = q; g.turns++; g.used = false; g.left = 2; g.fresh = true; if (g.turns % 2 === 0) { g.round++; if (g.round === BELL) ev({ t: 'bell' }); }
     ev({ t: 'turn', p: q }); return true;
   }
@@ -85,6 +107,6 @@ const Glass = (() => {
     }
     return code(c[0].m[0]);
   }
-  return { N, NEED, BELL, ADJ, create, clone, apply, dec, replay, groups, effect, power, canUlt, canPlace, think, ALL };
+  return { N, NEED, BELL, ADJ, create, clone, apply, dec, replay, groups, effect, power, tr, up, DOOM, BREAK, canUlt, canPlace, think, ALL };
 })();
 if (typeof module !== 'undefined') module.exports = Glass;

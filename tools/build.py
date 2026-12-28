@@ -5,7 +5,7 @@ def sub(s, pairs):
     for a, b in pairs:
         assert s.count(a) == 1, (s.count(a), a[:80]); s = s.replace(a, b)
     return s
-for f in ['style.css', 'engine.js', 'gfx.js', 'art.js', 'story.js', 'bgm.js', 'quest.js', 'levels.js']: shutil.copy(src / f, out / f)
+for f in ['style.css', 'engine.js', 'gfx.js', 'art.js', 'story.js', 'bgm.js', 'road.js', 'foes.js']: shutil.copy(src / f, out / f)
 shutil.copytree(src / 'loop', out / 'loop', dirs_exist_ok=True); (out / 'music').mkdir(exist_ok=True); shutil.copy(src / 'music/bell.mp3', out / 'music/bell.mp3')
 # 連線：沿用原本的資料檢查和「挑最長紀錄」，只換傳輸方式
 n = (src / 'net.js').read_text(); i = n.index('  const str = '); j = n.index('  async function open('); k = n.index('  /* 從所有名片挑出')
