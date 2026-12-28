@@ -336,6 +336,15 @@ function drawMap() {
   $('road').innerHTML = CHAP.map(([t, s], c) => `<header class="gate" style="top:${Y(c ? gate[c - 1] : 126)}px"><h3>${t}</h3><small>${at < c * PER ? `打贏第 ${c * PER} 關的魔王就打開` : s}</small></header>`).join('')
     + `<svg id="trail" viewBox="0 0 100 ${tall}" preserveAspectRatio="none" aria-hidden="true"><path class="bed" d="${line(all)}"/><path d="${line(all)}"/>${at ? `<path class="lit" d="${line(at)}"/>` : ''}</svg>`
     + pos.map(([a, b], i) => { const l = ROAD[i], c = i / PER | 0, lock = i > at, now = i === at, big = l.boss || l.mid; return `<button type="button" class="node${lock ? ' lock' : ''}${now ? ' now' : ''}${l.boss ? ' boss' : l.mid ? ' mid' : ''}" ${now ? 'id="lvNow"' : ''} data-act="lv" data-v="${i}" ${lock ? 'disabled' : ''} style="left:${a.toFixed(1)}%;top:${Y(b)}px;--c:${MAGE[c].c}" aria-label="第 ${i + 1} 關，${FOE[l.e][0]}${lock ? '，未解鎖' : ''}"><img src="${big ? FOEFACE[l.e] : GFX.round(c, i % 4)}" alt=""><b>${i + 1}</b>${S[i] ? starRow(S[i]) : ''}${now ? `<img class="here" src="${FACE[me.f]}" alt="">` : ''}</button>`; }).join('');
+  if (at < all) { // 巫師站在不會擋到鄰居、路和章名的那一邊
+    const W = $('road').clientWidth || innerWidth, l = ROAD[at], X = i => pos[i][0] / 100 * W, top = l.boss ? [116, 82, 22] : l.mid ? [82, 60, 4] : [64, 61, 5], box = [], dot = [];
+    for (let i = Math.max(0, at - 2); i <= Math.min(all - 1, at + 2); i++) { if (i === at) continue; const k = ROAD[i], [w, t, b] = k.boss ? [52, 90, 66] : k.mid ? [32, 52, 44] : [33, 33, 33]; box.push([X(i) - w, Y(pos[i][1]) - t, X(i) + w, Y(pos[i][1]) + b + (S[i] ? 18 : 0)]); }
+    for (const g of gate) box.push([W / 2 - 105, Y(g) - 46, W / 2 + 105, Y(g) + 46]);
+    for (const i of [at, at + 1]) if (i > 0 && i < all && i % PER) for (let t = .1; t < 1; t += .1) { const e = 3 * t * t - 2 * t * t * t, u = 1 - t, m = (Y(pos[i - 1][1]) + Y(pos[i][1])) / 2; dot.push([X(i - 1) + (X(i) - X(i - 1)) * e, u * u * u * Y(pos[i - 1][1]) + 3 * u * t * m + t * t * t * Y(pos[i][1])]); }
+    const cost = ([dx, dy]) => { const x = X(at) + dx, y = Y(pos[at][1]) + dy, A = [x - 23, y - 42, x + 23, y + 35]; let s = Math.max(0, 6 - A[0], A[2] - W + 6) * 400; for (const b of box) s += Math.max(0, Math.min(A[2], b[2]) - Math.max(A[0], b[0])) * Math.max(0, Math.min(A[3], b[3]) - Math.max(A[1], b[1])); for (const [a, b] of dot) if (a > A[0] && a < A[2] && b > A[1] && b < A[3]) s += 60; return s; };
+    const [dx, dy] = [[0, -top[0]], [-top[1], -top[2]], [top[1], -top[2]], [-top[1] + 8, -top[0] * .6], [top[1] - 8, -top[0] * .6]].map(c => [cost(c), c]).sort((a, b) => a[0] - b[0])[0][1];
+    const h = document.querySelector('#lvNow .here'); h.style.cssText = `left:calc(50% + ${dx - 23}px);top:${(l.boss ? 90 : l.mid ? 52 : 33) + dy - 35}px`;
+  }
   MAP.draw($('mapBox'), tall, [0, gate[0], gate[1], gate[2], tall]);
   $('mapGo').textContent = at >= all ? '再戰無光者' : `挑戰第 ${at + 1} 關`;
 }
