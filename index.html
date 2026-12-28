@@ -1281,10 +1281,10 @@ function drawDuel(el, p, big) {
 const myTurn = () => idle() && mine();
 const told = [false, false];
 let handWas = '';
-function drawHand() {
+function drawHand(move) { // move：只是換選哪一片；其他時候一律重畫，免得留著出牌時的鎖定
   const g = seen(), p = low, act = myTurn() && g.turn === p; if (!act) pick = -1; else if (pick < 0 || g.hand[p][pick] < 0 || g.ice[p][pick]) pick = [0, 1, 2].findIndex(s => g.hand[p][s] >= 0 && !g.ice[p][s]);
   const hand = g.hand[p].map((c, s) => cd(c, g.ice[p][s], '', 'button', `type="button" data-act="hand" data-v="${s}" ${!act || c < 0 || g.ice[p][s] ? 'disabled' : ''} style="--c:rgb(${GFX.TONE[Math.max(0, c)][3]})" aria-label="${c < 0 ? '已用' : SPELL[c][0]}${g.ice[p][s] ? '（結冰）' : ''}"`)).join('');
-  if (hand !== handWas || !$('hand').children.length) $('hand').innerHTML = handWas = hand; [...$('hand').children].forEach((b, s) => b.classList.toggle('sel', s === pick)); // 手牌沒變就只移動選取
+  if (!move || hand !== handWas || !$('hand').children.length) $('hand').innerHTML = handWas = hand; [...$('hand').children].forEach((b, s) => b.classList.toggle('sel', s === pick)); // 手牌沒變就只移動選取
   // 標出會湊成魔法的格子和傷害
   const h = []; if (pick >= 0) { const c = g.hand[p][pick], b = g.b.slice(); for (const i of D.ALL) if (b[i] < 0) { b[i] = c; const d = D.groups(b, D.ALL).reduce((t, x) => t + D.effect(g, p, x)[0], 0), d0 = base(g, p); if (d > d0) h[i] = d; b[i] = -1; } }
   GFX.mark(pick >= 0 ? g.hand[p][pick] : -1, h); GFX.pulse(pend.length ? D.groups(g.b, D.ALL).flatMap(x => x.cells.map(i => [i, x.c])) : []);
@@ -1586,7 +1586,7 @@ function toHome() { if (N) return leaveOnline(); G = null; closeDlg(); show('hom
 const ready = () => idle() && mine() && Date.now() - G.at > 350;
 const ACT = {
   home: toHome, toHome, closeDlg, help, startLocal, startOnline, leaveOnline, relay: relayMenu, relayNew, result,
-  hand(v) { if (!myTurn()) return; pick = +v; sfx.pick(); drawHand(); }, cell(v) { putAt(+v); },
+  hand(v) { if (!myTurn()) return; pick = +v; sfx.pick(); drawHand(true); }, cell(v) { putAt(+v); },
   map: goMap, lv(v) { openLv(+v); }, lvNow() { openLv(Math.min(RD().st.length, ROAD.length - 1)); }, boonOpen: openBoon, boon(v) { if (!owed()) return; RD().up.push(v); RD().offer = null; keep(); sfx.win(); if (G || $('map').hidden) goMap(); openLv(Math.min(RD().st.length, ROAD.length - 1)); }, lvGo(v) { startLv(+v); }, lvMage(v) { swapMage(+v, $('dlg').querySelector('.mages'), $('dlg').querySelector('.pow'), magePow); },
   ult() { if (ready() && !pend.length && D.canUlt(G.g)) push('u'); },
   undo() { if (!myTurn() || !pend.length) return; pend = []; pick = -1; paint(G.g.b, true); sfx.pick(); drawAll(); },
@@ -1613,7 +1613,7 @@ document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposi
 $('win').addEventListener('click', e => { if (e.target.closest('[data-act]')) return; if (!myTurn()) return; const i = GFX.cellAt(e.clientX, e.clientY); if (i >= 0) putAt(i); });
 let drag = null;
 $('hand').addEventListener('pointerdown', e => { const b = e.target.closest('.cd'); if (!b || b.disabled || !myTurn()) return; drag = { id: e.pointerId, s: +b.dataset.v, x: e.clientX, y: e.clientY, el: null }; });
-addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; if (!drag.el) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 9) return; pick = drag.s; drawHand(); const c = seen().hand[low][drag.s]; if (c < 0) return void (drag = null); drag.el = document.createElement('div'); drag.el.className = 'ghosty'; drag.el.innerHTML = pic(c); document.body.append(drag.el); } drag.el.style.transform = `translate(${e.clientX - 37}px,${e.clientY - 84}px)`; });
+addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; if (!drag.el) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 9) return; pick = drag.s; drawHand(true); const c = seen().hand[low][drag.s]; if (c < 0) return void (drag = null); drag.el = document.createElement('div'); drag.el.className = 'ghosty'; drag.el.innerHTML = pic(c); document.body.append(drag.el); } drag.el.style.transform = `translate(${e.clientX - 37}px,${e.clientY - 84}px)`; });
 const dropIt = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!d.el) return; d.el.remove(); if (e.type === 'pointerup' && myTurn()) { const i = GFX.cellAt(e.clientX, e.clientY - 38); if (i >= 0) { pick = d.s; putAt(i); } } };
 addEventListener('pointerup', dropIt); addEventListener('pointercancel', dropIt);
 
