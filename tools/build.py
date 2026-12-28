@@ -5,7 +5,7 @@ def sub(s, pairs):
     for a, b in pairs:
         assert s.count(a) == 1, (s.count(a), a[:80]); s = s.replace(a, b)
     return s
-for f in ['style.css', 'engine.js', 'gfx.js', 'art.js', 'story.js', 'bgm.js', 'road.js', 'foes.js']: shutil.copy(src / f, out / f)
+for f in ['style.css', 'engine.js', 'gfx.js', 'art.js', 'story.js', 'bgm.js', 'road.js', 'foes.js', 'map.js']: shutil.copy(src / f, out / f)
 shutil.copytree(src / 'loop', out / 'loop', dirs_exist_ok=True); (out / 'music').mkdir(exist_ok=True); shutil.copy(src / 'music/bell.mp3', out / 'music/bell.mp3')
 # 連線：沿用原本的資料檢查和「挑最長紀錄」，只換傳輸方式
 n = (src / 'net.js').read_text(); i = n.index('  const str = '); j = n.index('  async function open('); k = n.index('  /* 從所有名片挑出')
@@ -32,8 +32,8 @@ def inline(m):
     t = (out / m[1]).read_text(); assert '</script' not in t.lower(), m[1]; return '<script>\n' + t + '\n</script>'
 h = re.sub(r'<script src="([\w.-]+\.js)"></script>', inline, h); assert 'src="app.js"' not in h
 (out / 'index.html').write_text(h); (out / 'src').mkdir(exist_ok=True)
-for f in ['style.css', 'engine.js', 'gfx.js', 'art.js', 'story.js', 'bgm.js', 'road.js', 'foes.js', 'net.js', 'app.js', 'peerjs.min.js']: shutil.copy(out / f, out / 'src' / f)
-for f in ['style.css', 'engine.js', 'gfx.js', 'art.js', 'story.js', 'bgm.js', 'road.js', 'foes.js', 'net.js']: (out / f).unlink()
+for f in ['style.css', 'engine.js', 'gfx.js', 'art.js', 'story.js', 'bgm.js', 'road.js', 'foes.js', 'map.js', 'net.js', 'app.js', 'peerjs.min.js']: shutil.copy(out / f, out / 'src' / f)
+for f in ['style.css', 'engine.js', 'gfx.js', 'art.js', 'story.js', 'bgm.js', 'road.js', 'foes.js', 'map.js', 'net.js']: (out / f).unlink()
 # 手機裡留著的舊首頁會來要 app.js：請它重新載入最新的首頁
 (out / 'app.js').write_text("/* 給舊版首頁用：換成最新的首頁。現在的首頁不會載入這個檔案 */\nfetch(location.pathname, { cache: 'reload' }).then(() => { let n = 0; try { n = +sessionStorage.fresh || 0; sessionStorage.fresh = n + 1; } catch (e) {} if (n < 2) location.reload(); });\n")
 left = [(f.name, m) for f in [*out.glob('*.*'), *out.glob('src/*')] if f.suffix in ('.js', '.html', '.css') for m in re.findall(r'.{0,30}claude.{0,30}', f.read_text())]

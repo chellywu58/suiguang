@@ -289,6 +289,7 @@ function help() {
 }
 
 /* ---------- 光之旅：四十場對戰 ---------- */
+addEventListener('resize', () => { clearTimeout(drawMap.t); drawMap.t = setTimeout(() => { if (!$('map').hidden && MAP.wide !== innerWidth) { MAP.wide = innerWidth; const b = $('mapBox'), k = b.scrollTop; drawMap(); b.scrollTop = k; } }, 200); });
 const RD = () => { if (!me.road || !Array.isArray(me.road.st)) me.road = { st: [], up: [], fail: null }; return me.road; }; // st 每場幾顆星、up 選過的祝福、fail 連輸
 const CHAP = [['燼之迴廊', '煙囪、石簷和一座不肯熄的爐'], ['霜之塔', '每一扇門後面都更冷一點'], ['鹿角森林', '樹在看你，而且記得很久'], ['星之書庫', '關燈的人，就在最後一排書架']], PER = 10, STEP = 5;
 const BOONPIC = { hp: 2, might: 0, charge: 0, ward: 1, leech: 2, prism: 4, crit: 3, warm: 0 }, isFoe = p => !!G && G.mode === 'road' && p === 1, foeE = () => ROAD[G.lvl].e;
@@ -299,15 +300,18 @@ function paint(b, now) { const has = b.some(x => x > 4); if (has || laid) GFX.co
 function bare() { laid = null; GFX.cover(null); }
 const starRow = (n, cls) => `<span class="stars ${cls || ''}" role="img" aria-label="${n} 顆星">${[1, 2, 3].map(k => `<svg viewBox="0 0 24 24" class="${k <= n ? 'on' : ''}" aria-hidden="true"><path d="M12 1.800l2.900 6.700 7.300.7-5.500 4.800 1.600 7.100L12 17.400l-6.300 3.700 1.600-7.100L1.800 9.200l7.300-.7z"/></svg>`).join('')}</span>`;
 const owed = () => Math.min(7, RD().st.length / STEP | 0) > RD().up.length;
-function goMap() { closeDlg(); G = null; drawMap(); show('map'); const n = $('lvNow'); if (n) n.scrollIntoView({ block: 'center' }); }
+function goMap() { closeDlg(); G = null; drawMap(); show('map'); MAP.live(); const n = $('lvNow'); if (n) n.scrollIntoView({ block: 'center' }); }
 function drawMap() {
-  const S = RD().st, at = S.length, all = ROAD.length, pos = [], GAP = 190; let y = 140;
-  for (let i = 0; i < all; i++) { if (i % PER === 0) y += GAP; if (ROAD[i].boss) y += 34; pos.push([ROAD[i].boss ? 50 : 50 + 31 * Math.sin(i * .92 + (i / PER | 0)), y]); y += ROAD[i].boss ? 96 : 96; }
-  const tall = y + 90, Y = v => tall - v, line = l => l.map(([a, b], i) => { if (!i) return `M${a} ${Y(b)}`; const [c, d] = l[i - 1], m = (Y(b) + Y(d)) / 2; return `C${c} ${m} ${a} ${m} ${a} ${Y(b)}`; }).join('');
+  // 每章之間留一段：魔王 → 章名 → 下一關，路在章名前後斷開，像穿過一道門
+  const S = RD().st, at = S.length, all = ROAD.length, pos = [], gate = []; let y = 210;
+  for (let i = 0; i < all; i++) { if (i && i % PER === 0) { gate.push(y + 104); y += 250; } if (ROAD[i].boss) y += 40; pos.push([ROAD[i].boss ? 50 : 50 + 31 * Math.sin(i * .92 + (i / PER | 0)), y]); y += 96; }
+  const tall = y + 190, Y = v => tall - v, bend = (a, b, c, d) => { const m = (Y(b) + Y(d)) / 2; return `C${a} ${m} ${c} ${m} ${c} ${Y(d)}`; };
+  const line = n => { let s = `M${pos[0][0]} ${Y(pos[0][1])}`; for (let i = 1; i <= Math.min(n, all - 1); i++) { const [a, b] = pos[i - 1], [c, d] = pos[i]; if (i % PER) s += bend(a, b, c, d); else { const g = gate[i / PER - 1]; s += `L50 ${Y(g - 46)}M50 ${Y(g + 46)}` + bend(50, g + 46, c, d); } } return s; };
   $('mapSum').innerHTML = `${starRow(1, 'one')}${S.reduce((a, b) => a + b, 0)} / ${all * 3}`; $('road').style.height = tall + 'px';
-  $('road').innerHTML = CHAP.map(([t, s], c) => { const a = c ? pos[c * PER][1] - GAP + 40 : 0, b = c < 3 ? pos[(c + 1) * PER][1] - GAP + 40 : tall; return `<section class="chap" style="--c:${MAGE[c].c};top:${Y(b)}px;height:${b - a}px"><div class="rose"></div><header ${c ? '' : 'style="bottom:106px"'} class="${at < c * PER ? 'dim' : ''}"><div><h3>${t}</h3><small>${at < c * PER ? `打贏第 ${c * PER} 關的魔王就打開` : s}</small></div></header></section>`; }).join('')
-    + `<svg id="trail" viewBox="0 0 100 ${tall}" preserveAspectRatio="none" aria-hidden="true"><path d="${line(pos)}"/><path class="lit" d="${line(pos.slice(0, at + 1))}"/></svg>`
+  $('road').innerHTML = CHAP.map(([t, s], c) => `<header class="gate" style="top:${Y(c ? gate[c - 1] : 126)}px"><h3>${t}</h3><small>${at < c * PER ? `打贏第 ${c * PER} 關的魔王就打開` : s}</small></header>`).join('')
+    + `<svg id="trail" viewBox="0 0 100 ${tall}" preserveAspectRatio="none" aria-hidden="true"><path class="bed" d="${line(all)}"/><path d="${line(all)}"/>${at ? `<path class="lit" d="${line(at)}"/>` : ''}</svg>`
     + pos.map(([a, b], i) => { const l = ROAD[i], c = i / PER | 0, lock = i > at, now = i === at, big = l.boss || l.mid; return `<button type="button" class="node${lock ? ' lock' : ''}${now ? ' now' : ''}${l.boss ? ' boss' : l.mid ? ' mid' : ''}" ${now ? 'id="lvNow"' : ''} data-act="lv" data-v="${i}" ${lock ? 'disabled' : ''} style="left:${a.toFixed(1)}%;top:${Y(b)}px;--c:${MAGE[c].c}" aria-label="第 ${i + 1} 關，${FOE[l.e][0]}${lock ? '，未解鎖' : ''}"><img src="${big ? FOEFACE[l.e] : GFX.round(c, i % 4)}" alt=""><b>${i + 1}</b>${S[i] ? starRow(S[i]) : ''}${now ? `<img class="here" src="${FACE[me.f]}" alt="">` : ''}</button>`; }).join('');
+  MAP.draw($('mapBox'), tall, [0, gate[0], gate[1], gate[2], tall]);
   $('mapGo').textContent = at >= all ? '再戰無光者' : `挑戰第 ${at + 1} 關`;
 }
 /* 出發前：看清楚對手是誰、會什麼 */
