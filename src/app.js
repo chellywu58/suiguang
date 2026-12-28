@@ -48,7 +48,7 @@ function sparks(b, e) {
   for (let i = 0; i < 9; i++) { const s = document.createElement('i'), a = i / 9 * 6.283 + Math.random() * .5, d = 26 + Math.random() * 46, z = 11 + Math.random() * 15; s.style.cssText = `width:${z}px;height:${z}px;margin:${-z / 2}px`; box.append(s); s.animate([{ transform: 'scale(.2)', opacity: 1, easing: 'cubic-bezier(.2,.7,.3,1)' }, { transform: `translate(${Math.cos(a) * d * .8}px,${Math.sin(a) * d * .8}px) scale(1) rotate(30deg)`, opacity: 1, offset: .45 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 14}px) scale(0) rotate(70deg)`, opacity: 0 }], { duration: 620 + Math.random() * 320, fill: 'forwards' }); }
   setTimeout(() => box.remove(), 1000);
 }
-document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const a = b.dataset.act; if (['cell', 'hand', 'undo', 'ult', 'sound', 'bgm', 'mage', 'song'].includes(a)) return void (a === 'mage' && sparks(b, e)); say1(UI[KIND[a] || 'soft']); if (b.matches('.main,.alt,.modes button')) sparks(b, e); }, true);
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const a = b.dataset.act; if (['cell', 'hand', 'undo', 'ult', 'sound', 'bgm', 'mage', 'song'].includes(a)) return void (a === 'mage' && sparks(b, {})); say1(UI[KIND[a] || 'soft']); if (b.matches('.main,.alt,.modes button')) sparks(b, e); }, true);
 /* 電腦：滑過按鈕和空格時輕輕響一下 */
 if (matchMedia('(hover:hover)').matches) { let last = null; document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('button'); if (b === last) return; last = b; if (b && !b.disabled && b.dataset.act !== 'cell' && live()) UI.over(b.matches('.main') ? 12 : 19 + [...b.parentElement.children].indexOf(b) * 2); });
   let at = -1; document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || !e.target.closest('#win')) return void (at = -1); const i = GFX.cellAt(e.clientX, e.clientY); if (i === at) return; at = i; if (i >= 0 && live() && myTurn() && seen().b[i] < 0) UI.cell(i); }); }
@@ -100,9 +100,20 @@ function place() {
   if (game) [...$('cells').children].forEach((b, i) => { b.style.left = r.width / 2 + GFX.CELL[i].x * R + 'px'; b.style.top = r.height / 2 + GFX.CELL[i].y * R + 'px'; });
 }
 const HOMEWIN = [4, 0, 3, 1, 2, 0, 1, 0, 3, 1, 2, 3, 0, 2, 1, 3, 0, 1, 2];
+/* 選巫師：四個人留在原地不重畫，只有一圈光滑過去 */
+const ARCH = 'M8 296V112C8 60 48 22 100 4c52 18 92 56 92 108v184Z', arch = `<svg viewBox="0 0 200 300"><path d="${ARCH}"/></svg>`;
+const mageRow = (act, pre) => `<span class="aura" aria-hidden="true">${MAGE.map(m => `<i style="--c:${m.c}">${arch}</i>`).join('')}</span>${MAGE.map((m, i) => `<button type="button" role="radio" aria-label="${m.name}" data-act="${act}" data-v="${pre}${i}" style="--c:${m.c}">${face(i)}</button>`).join('')}<span class="halo" aria-hidden="true">${arch}<b><u></u></b><em>${arch}</em></span>`;
+const setMage = box => { box.style.setProperty('--i', me.f); box.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-checked', i === me.f)); box.querySelectorAll('.aura i').forEach((x, i) => x.classList.toggle('on', i === me.f)); };
+const mageSay = () => { const s = MAGE[me.f]; return `<b>${s.kind} ${s.name}</b><br>${s.tip}<br>大魔法「${s.ult}」：${s.utip}`; }, magePow = () => `<b>${MAGE[me.f].ult}</b>${MAGE[me.f].utip}`;
+/* 換人：光框滑過去、到位時漾開一圈，文字柔柔換上 */
+function swapMage(f, box, text, html) {
+  const same = f === me.f; me.f = f; keep(); say1(ELEM[f]); setMage(box); if (same) return; text.innerHTML = html(); if (calm.matches) return;
+  text.getAnimations().forEach(a => a.cancel()); text.animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  const w = box.querySelector('.halo em'); w.getAnimations().forEach(a => a.cancel()); w.animate([{ opacity: 0, transform: 'scale(1)' }, { opacity: .95, transform: 'scale(1.02)', offset: .25 }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 760, delay: 170, easing: 'cubic-bezier(.2,.6,.3,1)' });
+}
 function drawHome() {
-  $('pick').innerHTML = MAGE.map((s, i) => `<button type="button" role="radio" aria-checked="${i === me.f}" aria-label="${s.name}" data-act="mage" data-v="${i}" style="--c:${s.c}">${face(i)}</button>`).join('');
-  const s = MAGE[me.f]; $('mageInfo').innerHTML = `<b>${s.kind} ${s.name}</b><br>${s.tip}<br>大魔法「${s.ult}」：${s.utip}`;
+  if (!$('pick').children.length) $('pick').innerHTML = mageRow('mage', ''); else $('pick').querySelectorAll('button img').forEach((im, i) => { if (im.getAttribute('src') !== FACE[i]) im.src = FACE[i]; });
+  setMage($('pick')); $('mageInfo').innerHTML = mageSay();
   $('record').textContent = me.wins ? `勝 ${me.wins} 場` + (me.streak > 1 ? `，${me.streak} 連勝` : '') : '';
   $('btnStory').textContent = me.night >= 7 ? '重讀七夜' : `第${NUM[me.night]}夜`; if (me.night < 7) $('btnStory').insertAdjacentHTML('beforeend', `<span>：${STORY[me.night].t}</span>`);
   { const n = RD().st.length; $('btnMap').textContent = n >= ROAD.length ? '光之旅：全部擊敗' : `光之旅：第 ${n + 1} 關`; } const rm = load('room', null); $('btnContinue').hidden = !load('save', null); $('btnRoom').hidden = !rm; if (rm) $('btnRoom').textContent = `回到房間 ${rm.code}`;
@@ -153,9 +164,11 @@ function drawDuel(el, p, big) {
 }
 const myTurn = () => idle() && mine();
 const told = [false, false];
+let handWas = '';
 function drawHand() {
   const g = seen(), p = low, act = myTurn() && g.turn === p; if (!act) pick = -1; else if (pick < 0 || g.hand[p][pick] < 0 || g.ice[p][pick]) pick = [0, 1, 2].findIndex(s => g.hand[p][s] >= 0 && !g.ice[p][s]);
-  $('hand').innerHTML = g.hand[p].map((c, s) => cd(c, g.ice[p][s], s === pick ? ' sel' : '', 'button', `type="button" data-act="hand" data-v="${s}" ${!act || c < 0 || g.ice[p][s] ? 'disabled' : ''} style="--c:rgb(${GFX.TONE[Math.max(0, c)][3]})" aria-label="${c < 0 ? '已用' : SPELL[c][0]}${g.ice[p][s] ? '（結冰）' : ''}"`)).join('');
+  const hand = g.hand[p].map((c, s) => cd(c, g.ice[p][s], '', 'button', `type="button" data-act="hand" data-v="${s}" ${!act || c < 0 || g.ice[p][s] ? 'disabled' : ''} style="--c:rgb(${GFX.TONE[Math.max(0, c)][3]})" aria-label="${c < 0 ? '已用' : SPELL[c][0]}${g.ice[p][s] ? '（結冰）' : ''}"`)).join('');
+  if (hand !== handWas || !$('hand').children.length) $('hand').innerHTML = handWas = hand; [...$('hand').children].forEach((b, s) => b.classList.toggle('sel', s === pick)); // 手牌沒變就只移動選取
   // 標出會湊成魔法的格子和傷害
   const h = []; if (pick >= 0) { const c = g.hand[p][pick], b = g.b.slice(); for (const i of D.ALL) if (b[i] < 0) { b[i] = c; const d = D.groups(b, D.ALL).reduce((t, x) => t + D.effect(g, p, x)[0], 0), d0 = base(g, p); if (d > d0) h[i] = d; b[i] = -1; } }
   GFX.mark(pick >= 0 ? g.hand[p][pick] : -1, h); GFX.pulse(pend.length ? D.groups(g.b, D.ALL).flatMap(x => x.cells.map(i => [i, x.c])) : []);
@@ -324,8 +337,8 @@ function openLv(n) {
   const extra = [l.st ? ['st', '石塊擋路', '在旁邊碎玻璃就能震開'] : 0, l.sh ? ['sh', '影子已經在窗上', '在旁邊碎玻璃就能驅散'] : 0, l.round ? ['', '午夜開戰', l.round >= D.BELL ? '一開始魔法威力就 +2' : '第二輪就會敲鐘，威力 +2'] : 0].filter(Boolean);
   dialog(`<div class="vs${l.boss ? ' boss' : ''}"><img src="${FOEFACE[l.e]}" alt=""><div><small>第 ${n + 1} 關${l.boss ? '・魔王' : l.mid ? '・菁英' : ''}</small><h2>${FOE[l.e][0]}</h2><p>${FOE[l.e][1]}</p><p class="hpn">生命 <b>${l.hp}</b></p>${S[n] ? starRow(S[n]) : ''}</div></div>
   ${tr.length + extra.length ? `<ul class="trs2">${tr.map(k => `<li><b>${TRAIT[k][0]}${first(k) ? '<i>新</i>' : ''}</b><span>${TRAIT[k][1]}</span></li>`).join('')}${extra.map(x => `<li><b>${x[1]}</b><span>${x[2]}</span></li>`).join('')}</ul>` : ''}
-  <div class="mages" role="radiogroup" aria-label="選你的巫師">${MAGE.map((m, i) => `<button type="button" role="radio" aria-checked="${i === me.f}" aria-label="${m.name}" data-act="lvMage" data-v="${n}-${i}" style="--c:${m.c}">${face(i)}</button>`).join('')}</div><p class="pow"><b>${MAGE[me.f].ult}</b>${MAGE[me.f].utip}</p>
-  ${RD().up.length ? `<p class="ups">祝福：${RD().up.map(k => BOON[k][0]).join('、')}</p>` : ''}${up ? `<p class="ups">再戰加成：生命 +${up}</p>` : ''}<button class="main" data-act="lvGo" data-v="${n}">開始對決</button>`);
+  <div class="mages" role="radiogroup" aria-label="選你的巫師">${mageRow('lvMage', '')}</div><p class="pow">${magePow()}</p>
+  ${RD().up.length ? `<p class="ups">祝福：${RD().up.map(k => BOON[k][0]).join('、')}</p>` : ''}${up ? `<p class="ups">再戰加成：生命 +${up}</p>` : ''}<button class="main" data-act="lvGo" data-v="${n}">開始對決</button>`); setMage($('dlg').querySelector('.mages'));
 }
 /* 每過五關選一份祝福，之後每一場都有效 */
 function openBoon() {
@@ -458,12 +471,12 @@ const ready = () => idle() && mine() && Date.now() - G.at > 350;
 const ACT = {
   home: toHome, toHome, closeDlg, help, startLocal, startOnline, leaveOnline, relay: relayMenu, relayNew, result,
   hand(v) { if (!myTurn()) return; pick = +v; sfx.pick(); drawHand(); }, cell(v) { putAt(+v); },
-  map: goMap, lv(v) { openLv(+v); }, lvNow() { openLv(Math.min(RD().st.length, ROAD.length - 1)); }, boonOpen: openBoon, boon(v) { if (!owed()) return; RD().up.push(v); RD().offer = null; keep(); sfx.win(); if (G || $('map').hidden) goMap(); openLv(Math.min(RD().st.length, ROAD.length - 1)); }, lvGo(v) { startLv(+v); }, lvMage(v) { const [n, f] = v.split('-'); me.f = +f; keep(); say1(ELEM[f]); openLv(+n); },
+  map: goMap, lv(v) { openLv(+v); }, lvNow() { openLv(Math.min(RD().st.length, ROAD.length - 1)); }, boonOpen: openBoon, boon(v) { if (!owed()) return; RD().up.push(v); RD().offer = null; keep(); sfx.win(); if (G || $('map').hidden) goMap(); openLv(Math.min(RD().st.length, ROAD.length - 1)); }, lvGo(v) { startLv(+v); }, lvMage(v) { swapMage(+v, $('dlg').querySelector('.mages'), $('dlg').querySelector('.pow'), magePow); },
   ult() { if (ready() && !pend.length && D.canUlt(G.g)) push('u'); },
   undo() { if (!myTurn() || !pend.length) return; pend = []; pick = -1; paint(G.g.b, true); sfx.pick(); drawAll(); },
   info(v) { if (!G || G.running) return; if (isFoe(+v)) return foeInfo(); const g = seen(), s = MAGE[g.fl[v]]; dialog(`<div class="lead who"><img src="${FACE[g.fl[v]]}" alt=""><div><h2>${s.name}</h2><small>${s.kind}</small><small>生命 ${g.hp[v]} / ${g.max[v]}</small><small>${g.ch[v] >= D.NEED ? '大魔法已蓄滿' : `大魔法再碎 ${D.NEED - g.ch[v]} 片`}</small></div></div><p class="abl"><b>拿手</b>　${s.tip}</p><p class="abl"><b>${s.ult}</b>　${s.utip}</p>${G.mode === 'road' && G.start.m.up.length ? `<ul class="trs2">${G.start.m.up.map(k => `<li><b>${BOON[k][0]}</b><span>${BOON[k][1]}</span></li>`).join('')}</ul>` : ''}<button class="alt" data-act="closeDlg">關閉</button>`); },
   sound() { me.sound = !me.sound; keep(); drawSound(); wake(); if (me.sound) say1(UI.on); }, bgm() { me.bgm = !me.bgm; keep(); drawSound(); say1(me.bgm ? UI.on : UI.off); if (me.bgm) wake(); else BGM.stop(); },
-  song(v) { const k = fight ? 'war' : 'song', n = fight ? BGM.LIST.length - BGM.CALM : BGM.CALM; me[k] = (me[k] + +v + n) % n; me.bgm = true; keep(); drawSound(); say1(UI.next); wake(); }, mage(v) { me.f = +v; keep(); drawHome(); say1(ELEM[v]); const k = document.querySelector('#pick [aria-checked=true]'); k.focus({ preventScroll: true, focusVisible: KEYS }); },
+  song(v) { const k = fight ? 'war' : 'song', n = fight ? BGM.LIST.length - BGM.CALM : BGM.CALM; me[k] = (me[k] + +v + n) % n; me.bgm = true; keep(); drawSound(); say1(UI.next); wake(); }, mage(v) { swapMage(+v, $('pick'), $('mageInfo'), mageSay); const k = document.querySelector('#pick [aria-checked=true]'); k.focus({ preventScroll: true, focusVisible: KEYS }); },
   story() { closeDlg(); G = null; drawStory(); show('story'); const n = $('nowCh'); if (n) n.scrollIntoView({ block: 'center' }); }, goStory(v) { goStory(+v); },
   local() { closeDlg(); G = null; drawSetup(); show('setup'); }, kind(v) { setup.k[v] = (setup.k[v] + 1) % 4; drawSetup(); }, swap(v) { do setup.f[v] = (setup.f[v] + 1) % 4; while (setup.f[v] === setup.f[1 - v]); drawSetup(); },
   rerun() { const f = G.start.fl, s = G.seats; begin({ mode: 'local', start: { seed: seedNew(), fl: [f[1], f[0]] }, seats: [s[1], s[0]] }); },

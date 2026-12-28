@@ -38,11 +38,16 @@ button,input{font:inherit;color:inherit}button{border:0;background:none;padding:
 .hero h1{font-size:clamp(58px,17vw,92px);line-height:1;letter-spacing:.16em;margin-right:-.16em;text-shadow:0 2px 0 #0009,0 0 26px #000c}
 .sub{font-size:16px;text-shadow:0 1px 5px #000,0 0 14px #000}
 .choose{flex:none;margin:26px auto 0;width:min(100%,480px)}
-#pick{display:flex;gap:8px;justify-content:center;align-items:flex-end}
-#pick button{flex:0 1 92px;transition:transform .2s,filter .2s;transform-origin:50% 100%}#pick img{width:100%;display:block}
-#pick button[aria-checked=false]{filter:brightness(.74)}#pick button[aria-checked=true]{transform:scale(1.1);z-index:1;margin:0 4px}
-/* 選中和鍵盤焦點都沿著拱窗的輪廓發光，不用方框 */
-#pick [aria-checked=true] img{filter:drop-shadow(1px 0 0 var(--cream)) drop-shadow(-1px 0 0 var(--cream)) drop-shadow(0 -1px 0 var(--cream)) drop-shadow(0 1px 0 var(--cream))}.keys #pick button:focus-visible,.keys #hand .cd:focus-visible,.keys .face:focus-visible{outline:0}.keys #pick button:focus-visible img{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 0 9px var(--c))}.keys #hand .cd:focus-visible{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 11px var(--c))}
+#pick,.mages{--w:92px;--g:14px;--i:0;display:grid;grid-template-columns:repeat(4,minmax(0,var(--w)));gap:var(--g);justify-content:center;isolation:isolate}
+#pick>*,.mages>*{grid-row:1;grid-column:1;transform-origin:50% 100%}#pick img,.mages img{width:100%;display:block}
+#pick button,.mages button{position:relative;z-index:1;-webkit-tap-highlight-color:transparent;filter:brightness(.68) saturate(.85);transition:transform .55s var(--spring),filter .4s ease}#pick button:nth-of-type(2),.mages button:nth-of-type(2){grid-column:2}#pick button:nth-of-type(3),.mages button:nth-of-type(3){grid-column:3}#pick button:nth-of-type(4),.mages button:nth-of-type(4){grid-column:4}
+#pick button[aria-checked=true],.mages button[aria-checked=true]{filter:brightness(1.04);transform:scale(1.12)}#pick button:active,.mages button:active{transform:scale(.97);transition-duration:.12s}
+.aura,.halo{position:relative;pointer-events:none;aspect-ratio:2/3;transform:translateX(calc(var(--i)*(100% + var(--g)))) scale(1.12);transition:transform .52s var(--sheet);will-change:transform}.aura{z-index:0}.halo{z-index:2}
+.aura svg,.halo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.aura i{position:absolute;inset:0;opacity:0;transition:opacity .5s}.aura i.on{opacity:1}.aura i::before{content:"";position:absolute;inset:-42% -58%;background:radial-gradient(closest-side,var(--c),#0000);opacity:.42}.aura path{fill:none;stroke:var(--c);stroke-width:24}.aura svg{filter:blur(9px)}.aura{animation:breathe 3.2s ease-in-out infinite}@keyframes breathe{50%{opacity:.68}}
+.halo path{fill:none;stroke:#fff3d6;stroke-width:4.500;stroke-linejoin:round}.halo>svg{filter:drop-shadow(0 0 3px #ffe7b0)}.halo em{position:absolute;inset:0;opacity:0;transform-origin:50% 60%}.halo em path{stroke-width:3}
+.halo b{position:absolute;inset:0;overflow:hidden;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20300%22%3E%3Cpath%20d%3D%22M8%20296V112C8%2060%2048%2022%20100%204c52%2018%2092%2056%2092%20108v184Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%228%22/%3E%3C/svg%3E") 0 0/100% 100%;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20300%22%3E%3Cpath%20d%3D%22M8%20296V112C8%2060%2048%2022%20100%204c52%2018%2092%2056%2092%20108v184Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%228%22/%3E%3C/svg%3E") 0 0/100% 100%}.halo u{position:absolute;left:50%;top:50%;width:200%;aspect-ratio:1;margin:-100% 0 0 -100%;background:conic-gradient(#0000 0 52%,#ffd98a 66%,#fff 73%,#fff 75%,#0000 78%);animation:spinrays 3.6s linear infinite}
+.keys #pick button:focus-visible,.keys #hand .cd:focus-visible,.keys .face:focus-visible{outline:0}.keys #pick button:focus-visible img{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 1.5px 0 #fff)}.keys #hand .cd:focus-visible{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 11px var(--c))}
 #mageInfo{text-align:center;font-size:15px;line-height:1.55;text-wrap:balance;margin:10px 0 14px;color:#fbf1e2d9;text-shadow:0 1px 4px #000,0 0 14px #000c}#mageInfo b{color:var(--cream);font-size:20px;letter-spacing:.04em}
 .menu{display:grid;gap:12px;width:min(100%,420px);margin:0 auto 16px;flex:none}
 .menu .main:not([hidden])~.main{color:var(--cream);background:var(--veil);box-shadow:inset 0 0 0 1px var(--hair)}
@@ -85,7 +90,7 @@ button,input{font:inherit;color:inherit}button{border:0;background:none;padding:
 #status i{width:12px;height:15px;flex:none;box-shadow:inset 0 0 0 1px #fbf1e299;border-radius:6px 6px 1px 1px}#status i.on{background:var(--cream)}#status i+i{margin-left:-4px}
 #dock{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:end}
 #hand{display:flex;gap:8px;justify-content:center}
-#hand .cd{flex:0 1 84px;transition:transform .16s,filter .16s;touch-action:none;filter:drop-shadow(0 4px 5px #000a)}
+#hand .cd{flex:0 1 84px;transition:transform .42s var(--spring),filter .25s ease;touch-action:none;filter:drop-shadow(0 4px 5px #000a)}
 #hand .cd.sel{transform:translateY(-9px) scale(1.05);filter:drop-shadow(0 0 11px var(--c)) drop-shadow(0 0 2px #fff)}#hand .cd:disabled:not(.gone){filter:brightness(.55)}
 #side{display:grid;gap:8px}#side button{border-radius:26px;min-height:52px;background:var(--veil);box-shadow:inset 0 0 0 1px var(--hair);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);line-height:1.2;padding:4px 6px}#side b{display:block;font-size:17px}#side small{font-size:13px;color:var(--soft)}
 @property --p{syntax:"<number>";inherits:true;initial-value:0}@property --spin{syntax:"<angle>";inherits:false;initial-value:0deg}
@@ -100,18 +105,18 @@ button,input{font:inherit;color:inherit}button{border:0;background:none;padding:
 #takeover{color:var(--cream);min-height:44px;text-decoration:underline}#relayBox{display:grid;grid-template-columns:1fr 1fr;gap:10px}#relayBox>*{padding:6px 8px;font-size:16px}
 .ghosty{position:fixed;left:0;top:0;width:74px;z-index:9;pointer-events:none;filter:drop-shadow(0 6px 10px #000)}.ghosty img{width:100%;display:block}
 .num{position:fixed;z-index:9;pointer-events:none;font-size:36px;font-weight:900;-webkit-text-stroke:6px #1a0a14;paint-order:stroke fill}
-@media(max-height:760px){#hand .cd{flex-basis:70px}#side button{min-height:44px}.duel .face{width:34px}#mine{gap:5px;padding-bottom:8px}#pick button{flex-basis:76px}.choose{margin-top:20px}#homeWin{min-height:180px}#mageInfo{margin:6px 0}.menu{gap:9px;margin-bottom:12px}.modes button{min-height:52px}}
+@media(max-height:760px){#hand .cd{flex-basis:70px}#side button{min-height:44px}.duel .face{width:34px}#mine{gap:5px;padding-bottom:8px}#pick{--w:76px}.choose{margin-top:20px}#homeWin{min-height:180px}#mageInfo{margin:6px 0}.menu{gap:9px;margin-bottom:12px}.modes button{min-height:52px}}
 @media(max-height:600px){#homeWin{min-height:170px;flex-basis:170px}.hero h1{font-size:50px}#status{min-height:28px;padding:2px 12px}.bar{min-height:44px}#hand .cd{flex-basis:60px}.ch{height:9px}.ch i{width:7px;height:7px}.duel .hp{font-size:19px}#status{font-size:15px}}
 @media(max-width:350px){#dock{grid-template-columns:minmax(0,1fr) 96px;gap:8px}.minis .cd{width:25px}.duel{gap:7px}#hand{gap:5px}#gRound{font-size:13px}}
 @media(min-width:900px) and (min-height:480px) and (min-aspect-ratio:13/10),(orientation:landscape) and (min-width:560px) and (max-height:500px){
  #game{display:grid;grid-template:auto minmax(0,1fr)/clamp(180px,20vw,300px) minmax(0,1fr) clamp(240px,24vw,320px);gap:0 24px;padding-bottom:16px}#game .bar{grid-column:1/-1}
  #foe{align-self:center;flex-direction:column;padding:16px;gap:12px}#foe .face{width:62%}#foe .t{width:100%}#foe .minis{gap:8px}#foe .minis .cd{width:56px}
  #mine{align-self:center;gap:14px}#me{flex-direction:column;padding:14px}#me .face{width:46%}#me .t{width:100%}#win{min-height:0}
- #home{display:grid;grid-template:auto auto auto minmax(0,1fr)/minmax(0,1.15fr) minmax(320px,1fr);gap:0 32px;align-content:center}#home .bar{grid-column:1/-1}#homeWin{grid-row:2/5;min-height:0;max-height:none;height:100%}.hero{margin-top:3vh}.hero h1{font-size:92px}.sub{font-size:18px}#pick button{flex-basis:96px}.choose{margin-top:20px}.menu{align-self:start}#hand .cd{flex-basis:84px}#side button{min-height:52px}
+ #home{display:grid;grid-template:auto auto auto minmax(0,1fr)/minmax(0,1.15fr) minmax(320px,1fr);gap:0 32px;align-content:center}#home .bar{grid-column:1/-1}#homeWin{grid-row:2/5;min-height:0;max-height:none;height:100%}.hero{margin-top:3vh}.hero h1{font-size:92px}.sub{font-size:18px}#pick{--w:96px}.choose{margin-top:20px}.menu{align-self:start}#hand .cd{flex-basis:84px}#side button{min-height:52px}
 }
 @media(orientation:landscape) and (min-width:560px) and (max-height:500px){
  #game{grid-template-columns:140px minmax(0,1fr) 236px;gap:0 10px;padding-bottom:6px}#foe{padding:8px;gap:6px}#foe .minis{gap:4px}#foe .minis .cd{width:32px}#mine{gap:5px}#me{flex-direction:row;padding:4px 10px 4px 6px}#me .face{width:30px}#hand .cd{flex-basis:52px}#dock{grid-template-columns:minmax(0,1fr) 84px;gap:6px}#side b{font-size:15px}
- .hero{margin-top:0}.hero h1{font-size:44px}.sub{font-size:14px}#pick button{flex-basis:46px}#mageInfo{min-height:0;font-size:14px}.menu .main{min-height:44px;font-size:17px}.modes button{min-height:46px}#home{gap:0 16px}
+ .hero{margin-top:0}.hero h1{font-size:44px}.sub{font-size:14px}#pick{--w:46px}#mageInfo{min-height:0;font-size:14px}.menu .main{min-height:44px;font-size:17px}.modes button{min-height:46px}#home{gap:0 16px}
 }
 
 dialog{border:0;padding:0;overscroll-behavior:contain;background:#17101be8;color:var(--cream);border-radius:22px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);width:min(92vw,470px);max-height:94%;overflow-y:auto}
@@ -143,7 +148,7 @@ html{overflow-x:clip}#play{overflow:clip}.abl{text-wrap:pretty}
 @media(min-width:600px) and (max-aspect-ratio:13/10){#foe,#mine{width:min(100%,640px);margin-inline:auto}#hand .cd{flex-basis:92px}.duel .face{width:46px}}
 @media(min-width:900px) and (min-height:480px) and (min-aspect-ratio:13/10){#dock{grid-template-columns:1fr;gap:14px}#hand{justify-content:center}#side{grid-template-columns:1fr 1fr}#status{text-wrap:balance}}
 @media(min-width:600px) and (max-height:700px) and (max-aspect-ratio:13/10){#hand .cd{flex-basis:62px}#mine{gap:4px;padding-bottom:6px}.duel{padding-block:3px}.duel .face{width:32px}}
-@media(min-width:700px) and (min-height:1000px) and (max-aspect-ratio:13/10){#homeWin{max-height:640px}.hero h1{font-size:120px}.sub{font-size:21px}.choose{width:600px;margin-top:40px}#pick button{flex-basis:124px}#mageInfo{font-size:19px;margin:16px 0 22px}#mageInfo b{font-size:27px}.menu{width:520px;margin-bottom:40px}.menu .main{min-height:64px;font-size:21px;border-radius:32px}.modes button{min-height:70px;font-size:16px}.modes svg{width:29px}}
+@media(min-width:700px) and (min-height:1000px) and (max-aspect-ratio:13/10){#homeWin{max-height:640px}.hero h1{font-size:120px}.sub{font-size:21px}.choose{width:600px;margin-top:40px}#pick{--w:124px}#mageInfo{font-size:19px;margin:16px 0 22px}#mageInfo b{font-size:27px}.menu{width:520px;margin-bottom:40px}.menu .main{min-height:64px;font-size:21px;border-radius:32px}.modes button{min-height:70px;font-size:16px}.modes svg{width:29px}}
 #game{isolation:isolate}#game::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 50% 42%,#06030c00 20%,#06030ce6 85%);opacity:0;transition:opacity 1.2s}#game.rite::before{opacity:1}
 
 /* 出手倒數 */
@@ -180,10 +185,10 @@ html{overflow-x:clip}#play{overflow:clip}.abl{text-wrap:pretty}
 .boons{display:grid;gap:10px}.boons button{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;align-items:center;text-align:left;padding:10px 16px 10px 14px;border-radius:20px;background:#fff6e012;box-shadow:inset 0 0 0 1px var(--hair);line-height:1.45;transition:background .2s,transform .3s var(--spring)}.boons button:active{transform:scale(.97);background:#fff6e033}.boons img{width:100%;display:block}.boons b{display:block;font-size:20px}
 .chr{display:flex;align-items:center;gap:8px;min-width:0}.chr small{display:flex;gap:5px;margin-left:auto;font-size:13px;line-height:1.1;color:#ffd9a0;white-space:nowrap;overflow:hidden}
 .duel .face{position:relative}.doom{position:absolute;right:-7px;bottom:-5px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#17101b;box-shadow:0 0 0 1.5px var(--gold);color:var(--gold);font-size:16px;font-weight:900;line-height:1;font-variant-numeric:lining-nums}.doom.soon{background:#e0283c;color:#fff;box-shadow:0 0 0 1.5px #fff,0 0 16px 4px #ff4a3d;animation:here .8s ease-in-out infinite}
-.mages{display:flex;justify-content:center;gap:10px;align-items:flex-end;padding-top:8px}.mages button{width:58px;transition:transform .2s;transform-origin:50% 100%}.mages img{width:100%;display:block}.mages [aria-checked=false]{filter:brightness(.6)}.mages [aria-checked=true]{transform:scale(1.14)}.mages [aria-checked=true] img{filter:drop-shadow(1px 0 0 var(--cream)) drop-shadow(-1px 0 0 var(--cream)) drop-shadow(0 -1px 0 var(--cream)) drop-shadow(0 0 7px var(--c))}.pow b{margin-right:8px}
+.mages{--w:58px;--g:14px;padding-top:12px}.mages .aura i::before{inset:-22% -30% 0}#dlg{overflow-x:hidden}.pow b{margin-right:8px}
 @media(max-height:620px),(max-width:599px){.menu{grid-template-columns:1fr 1fr}.menu>*{grid-column:1/-1}#btnMap,#btnStory{grid-column:auto;padding-inline:8px;font-size:17px}#btnStory span{display:none}}@media(max-width:350px),(max-height:620px){#btnMap,#btnStory{font-size:15px}}
-@media(max-width:599px) and (max-height:720px){#homeWin{min-height:140px}.choose{margin-top:12px}#pick button{flex-basis:70px}#mageInfo{font-size:14px;line-height:1.45}.menu .main{min-height:48px}}
-@media(max-width:599px) and (max-height:640px){#homeWin{min-height:110px;flex-basis:110px}.hero h1{font-size:42px}.sub{font-size:14px}.choose{margin-top:6px}#pick button{flex-basis:56px}.menu{gap:7px;margin-bottom:8px}.menu .main{min-height:44px}.modes button{min-height:48px}}
+@media(max-width:599px) and (max-height:720px){#homeWin{min-height:140px}.choose{margin-top:12px}#pick{--w:70px}#mageInfo{font-size:14px;line-height:1.45}.menu .main{min-height:48px}}
+@media(max-width:599px) and (max-height:640px){#homeWin{min-height:110px;flex-basis:110px}.hero h1{font-size:42px}.sub{font-size:14px}.choose{margin-top:6px}#pick{--w:56px}.menu{gap:7px;margin-bottom:8px}.menu .main{min-height:44px}.modes button{min-height:48px}}
 .stars.one i:nth-child(n+2){display:none}
 .keys .mages button:focus-visible{outline:0}.keys .mages button:focus-visible img{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 0 9px var(--c))}
 @media(max-width:400px){.chr{gap:4px}.chr .ch{gap:2px}}@media(max-width:380px){.chr{flex-wrap:wrap}.chr small{margin:0;font-size:12px}}
@@ -1150,7 +1155,7 @@ function sparks(b, e) {
   for (let i = 0; i < 9; i++) { const s = document.createElement('i'), a = i / 9 * 6.283 + Math.random() * .5, d = 26 + Math.random() * 46, z = 11 + Math.random() * 15; s.style.cssText = `width:${z}px;height:${z}px;margin:${-z / 2}px`; box.append(s); s.animate([{ transform: 'scale(.2)', opacity: 1, easing: 'cubic-bezier(.2,.7,.3,1)' }, { transform: `translate(${Math.cos(a) * d * .8}px,${Math.sin(a) * d * .8}px) scale(1) rotate(30deg)`, opacity: 1, offset: .45 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 14}px) scale(0) rotate(70deg)`, opacity: 0 }], { duration: 620 + Math.random() * 320, fill: 'forwards' }); }
   setTimeout(() => box.remove(), 1000);
 }
-document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const a = b.dataset.act; if (['cell', 'hand', 'undo', 'ult', 'sound', 'bgm', 'mage', 'song'].includes(a)) return void (a === 'mage' && sparks(b, e)); say1(UI[KIND[a] || 'soft']); if (b.matches('.main,.alt,.modes button')) sparks(b, e); }, true);
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const a = b.dataset.act; if (['cell', 'hand', 'undo', 'ult', 'sound', 'bgm', 'mage', 'song'].includes(a)) return void (a === 'mage' && sparks(b, {})); say1(UI[KIND[a] || 'soft']); if (b.matches('.main,.alt,.modes button')) sparks(b, e); }, true);
 /* 電腦：滑過按鈕和空格時輕輕響一下 */
 if (matchMedia('(hover:hover)').matches) { let last = null; document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('button'); if (b === last) return; last = b; if (b && !b.disabled && b.dataset.act !== 'cell' && live()) UI.over(b.matches('.main') ? 12 : 19 + [...b.parentElement.children].indexOf(b) * 2); });
   let at = -1; document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || !e.target.closest('#win')) return void (at = -1); const i = GFX.cellAt(e.clientX, e.clientY); if (i === at) return; at = i; if (i >= 0 && live() && myTurn() && seen().b[i] < 0) UI.cell(i); }); }
@@ -1202,9 +1207,20 @@ function place() {
   if (game) [...$('cells').children].forEach((b, i) => { b.style.left = r.width / 2 + GFX.CELL[i].x * R + 'px'; b.style.top = r.height / 2 + GFX.CELL[i].y * R + 'px'; });
 }
 const HOMEWIN = [4, 0, 3, 1, 2, 0, 1, 0, 3, 1, 2, 3, 0, 2, 1, 3, 0, 1, 2];
+/* 選巫師：四個人留在原地不重畫，只有一圈光滑過去 */
+const ARCH = 'M8 296V112C8 60 48 22 100 4c52 18 92 56 92 108v184Z', arch = `<svg viewBox="0 0 200 300"><path d="${ARCH}"/></svg>`;
+const mageRow = (act, pre) => `<span class="aura" aria-hidden="true">${MAGE.map(m => `<i style="--c:${m.c}">${arch}</i>`).join('')}</span>${MAGE.map((m, i) => `<button type="button" role="radio" aria-label="${m.name}" data-act="${act}" data-v="${pre}${i}" style="--c:${m.c}">${face(i)}</button>`).join('')}<span class="halo" aria-hidden="true">${arch}<b><u></u></b><em>${arch}</em></span>`;
+const setMage = box => { box.style.setProperty('--i', me.f); box.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-checked', i === me.f)); box.querySelectorAll('.aura i').forEach((x, i) => x.classList.toggle('on', i === me.f)); };
+const mageSay = () => { const s = MAGE[me.f]; return `<b>${s.kind} ${s.name}</b><br>${s.tip}<br>大魔法「${s.ult}」：${s.utip}`; }, magePow = () => `<b>${MAGE[me.f].ult}</b>${MAGE[me.f].utip}`;
+/* 換人：光框滑過去、到位時漾開一圈，文字柔柔換上 */
+function swapMage(f, box, text, html) {
+  const same = f === me.f; me.f = f; keep(); say1(ELEM[f]); setMage(box); if (same) return; text.innerHTML = html(); if (calm.matches) return;
+  text.getAnimations().forEach(a => a.cancel()); text.animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  const w = box.querySelector('.halo em'); w.getAnimations().forEach(a => a.cancel()); w.animate([{ opacity: 0, transform: 'scale(1)' }, { opacity: .95, transform: 'scale(1.02)', offset: .25 }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 760, delay: 170, easing: 'cubic-bezier(.2,.6,.3,1)' });
+}
 function drawHome() {
-  $('pick').innerHTML = MAGE.map((s, i) => `<button type="button" role="radio" aria-checked="${i === me.f}" aria-label="${s.name}" data-act="mage" data-v="${i}" style="--c:${s.c}">${face(i)}</button>`).join('');
-  const s = MAGE[me.f]; $('mageInfo').innerHTML = `<b>${s.kind} ${s.name}</b><br>${s.tip}<br>大魔法「${s.ult}」：${s.utip}`;
+  if (!$('pick').children.length) $('pick').innerHTML = mageRow('mage', ''); else $('pick').querySelectorAll('button img').forEach((im, i) => { if (im.getAttribute('src') !== FACE[i]) im.src = FACE[i]; });
+  setMage($('pick')); $('mageInfo').innerHTML = mageSay();
   $('record').textContent = me.wins ? `勝 ${me.wins} 場` + (me.streak > 1 ? `，${me.streak} 連勝` : '') : '';
   $('btnStory').textContent = me.night >= 7 ? '重讀七夜' : `第${NUM[me.night]}夜`; if (me.night < 7) $('btnStory').insertAdjacentHTML('beforeend', `<span>：${STORY[me.night].t}</span>`);
   { const n = RD().st.length; $('btnMap').textContent = n >= ROAD.length ? '光之旅：全部擊敗' : `光之旅：第 ${n + 1} 關`; } const rm = load('room', null); $('btnContinue').hidden = !load('save', null); $('btnRoom').hidden = !rm; if (rm) $('btnRoom').textContent = `回到房間 ${rm.code}`;
@@ -1255,9 +1271,11 @@ function drawDuel(el, p, big) {
 }
 const myTurn = () => idle() && mine();
 const told = [false, false];
+let handWas = '';
 function drawHand() {
   const g = seen(), p = low, act = myTurn() && g.turn === p; if (!act) pick = -1; else if (pick < 0 || g.hand[p][pick] < 0 || g.ice[p][pick]) pick = [0, 1, 2].findIndex(s => g.hand[p][s] >= 0 && !g.ice[p][s]);
-  $('hand').innerHTML = g.hand[p].map((c, s) => cd(c, g.ice[p][s], s === pick ? ' sel' : '', 'button', `type="button" data-act="hand" data-v="${s}" ${!act || c < 0 || g.ice[p][s] ? 'disabled' : ''} style="--c:rgb(${GFX.TONE[Math.max(0, c)][3]})" aria-label="${c < 0 ? '已用' : SPELL[c][0]}${g.ice[p][s] ? '（結冰）' : ''}"`)).join('');
+  const hand = g.hand[p].map((c, s) => cd(c, g.ice[p][s], '', 'button', `type="button" data-act="hand" data-v="${s}" ${!act || c < 0 || g.ice[p][s] ? 'disabled' : ''} style="--c:rgb(${GFX.TONE[Math.max(0, c)][3]})" aria-label="${c < 0 ? '已用' : SPELL[c][0]}${g.ice[p][s] ? '（結冰）' : ''}"`)).join('');
+  if (hand !== handWas || !$('hand').children.length) $('hand').innerHTML = handWas = hand; [...$('hand').children].forEach((b, s) => b.classList.toggle('sel', s === pick)); // 手牌沒變就只移動選取
   // 標出會湊成魔法的格子和傷害
   const h = []; if (pick >= 0) { const c = g.hand[p][pick], b = g.b.slice(); for (const i of D.ALL) if (b[i] < 0) { b[i] = c; const d = D.groups(b, D.ALL).reduce((t, x) => t + D.effect(g, p, x)[0], 0), d0 = base(g, p); if (d > d0) h[i] = d; b[i] = -1; } }
   GFX.mark(pick >= 0 ? g.hand[p][pick] : -1, h); GFX.pulse(pend.length ? D.groups(g.b, D.ALL).flatMap(x => x.cells.map(i => [i, x.c])) : []);
@@ -1426,8 +1444,8 @@ function openLv(n) {
   const extra = [l.st ? ['st', '石塊擋路', '在旁邊碎玻璃就能震開'] : 0, l.sh ? ['sh', '影子已經在窗上', '在旁邊碎玻璃就能驅散'] : 0, l.round ? ['', '午夜開戰', l.round >= D.BELL ? '一開始魔法威力就 +2' : '第二輪就會敲鐘，威力 +2'] : 0].filter(Boolean);
   dialog(`<div class="vs${l.boss ? ' boss' : ''}"><img src="${FOEFACE[l.e]}" alt=""><div><small>第 ${n + 1} 關${l.boss ? '・魔王' : l.mid ? '・菁英' : ''}</small><h2>${FOE[l.e][0]}</h2><p>${FOE[l.e][1]}</p><p class="hpn">生命 <b>${l.hp}</b></p>${S[n] ? starRow(S[n]) : ''}</div></div>
   ${tr.length + extra.length ? `<ul class="trs2">${tr.map(k => `<li><b>${TRAIT[k][0]}${first(k) ? '<i>新</i>' : ''}</b><span>${TRAIT[k][1]}</span></li>`).join('')}${extra.map(x => `<li><b>${x[1]}</b><span>${x[2]}</span></li>`).join('')}</ul>` : ''}
-  <div class="mages" role="radiogroup" aria-label="選你的巫師">${MAGE.map((m, i) => `<button type="button" role="radio" aria-checked="${i === me.f}" aria-label="${m.name}" data-act="lvMage" data-v="${n}-${i}" style="--c:${m.c}">${face(i)}</button>`).join('')}</div><p class="pow"><b>${MAGE[me.f].ult}</b>${MAGE[me.f].utip}</p>
-  ${RD().up.length ? `<p class="ups">祝福：${RD().up.map(k => BOON[k][0]).join('、')}</p>` : ''}${up ? `<p class="ups">再戰加成：生命 +${up}</p>` : ''}<button class="main" data-act="lvGo" data-v="${n}">開始對決</button>`);
+  <div class="mages" role="radiogroup" aria-label="選你的巫師">${mageRow('lvMage', '')}</div><p class="pow">${magePow()}</p>
+  ${RD().up.length ? `<p class="ups">祝福：${RD().up.map(k => BOON[k][0]).join('、')}</p>` : ''}${up ? `<p class="ups">再戰加成：生命 +${up}</p>` : ''}<button class="main" data-act="lvGo" data-v="${n}">開始對決</button>`); setMage($('dlg').querySelector('.mages'));
 }
 /* 每過五關選一份祝福，之後每一場都有效 */
 function openBoon() {
@@ -1560,12 +1578,12 @@ const ready = () => idle() && mine() && Date.now() - G.at > 350;
 const ACT = {
   home: toHome, toHome, closeDlg, help, startLocal, startOnline, leaveOnline, relay: relayMenu, relayNew, result,
   hand(v) { if (!myTurn()) return; pick = +v; sfx.pick(); drawHand(); }, cell(v) { putAt(+v); },
-  map: goMap, lv(v) { openLv(+v); }, lvNow() { openLv(Math.min(RD().st.length, ROAD.length - 1)); }, boonOpen: openBoon, boon(v) { if (!owed()) return; RD().up.push(v); RD().offer = null; keep(); sfx.win(); if (G || $('map').hidden) goMap(); openLv(Math.min(RD().st.length, ROAD.length - 1)); }, lvGo(v) { startLv(+v); }, lvMage(v) { const [n, f] = v.split('-'); me.f = +f; keep(); say1(ELEM[f]); openLv(+n); },
+  map: goMap, lv(v) { openLv(+v); }, lvNow() { openLv(Math.min(RD().st.length, ROAD.length - 1)); }, boonOpen: openBoon, boon(v) { if (!owed()) return; RD().up.push(v); RD().offer = null; keep(); sfx.win(); if (G || $('map').hidden) goMap(); openLv(Math.min(RD().st.length, ROAD.length - 1)); }, lvGo(v) { startLv(+v); }, lvMage(v) { swapMage(+v, $('dlg').querySelector('.mages'), $('dlg').querySelector('.pow'), magePow); },
   ult() { if (ready() && !pend.length && D.canUlt(G.g)) push('u'); },
   undo() { if (!myTurn() || !pend.length) return; pend = []; pick = -1; paint(G.g.b, true); sfx.pick(); drawAll(); },
   info(v) { if (!G || G.running) return; if (isFoe(+v)) return foeInfo(); const g = seen(), s = MAGE[g.fl[v]]; dialog(`<div class="lead who"><img src="${FACE[g.fl[v]]}" alt=""><div><h2>${s.name}</h2><small>${s.kind}</small><small>生命 ${g.hp[v]} / ${g.max[v]}</small><small>${g.ch[v] >= D.NEED ? '大魔法已蓄滿' : `大魔法再碎 ${D.NEED - g.ch[v]} 片`}</small></div></div><p class="abl"><b>拿手</b>　${s.tip}</p><p class="abl"><b>${s.ult}</b>　${s.utip}</p>${G.mode === 'road' && G.start.m.up.length ? `<ul class="trs2">${G.start.m.up.map(k => `<li><b>${BOON[k][0]}</b><span>${BOON[k][1]}</span></li>`).join('')}</ul>` : ''}<button class="alt" data-act="closeDlg">關閉</button>`); },
   sound() { me.sound = !me.sound; keep(); drawSound(); wake(); if (me.sound) say1(UI.on); }, bgm() { me.bgm = !me.bgm; keep(); drawSound(); say1(me.bgm ? UI.on : UI.off); if (me.bgm) wake(); else BGM.stop(); },
-  song(v) { const k = fight ? 'war' : 'song', n = fight ? BGM.LIST.length - BGM.CALM : BGM.CALM; me[k] = (me[k] + +v + n) % n; me.bgm = true; keep(); drawSound(); say1(UI.next); wake(); }, mage(v) { me.f = +v; keep(); drawHome(); say1(ELEM[v]); const k = document.querySelector('#pick [aria-checked=true]'); k.focus({ preventScroll: true, focusVisible: KEYS }); },
+  song(v) { const k = fight ? 'war' : 'song', n = fight ? BGM.LIST.length - BGM.CALM : BGM.CALM; me[k] = (me[k] + +v + n) % n; me.bgm = true; keep(); drawSound(); say1(UI.next); wake(); }, mage(v) { swapMage(+v, $('pick'), $('mageInfo'), mageSay); const k = document.querySelector('#pick [aria-checked=true]'); k.focus({ preventScroll: true, focusVisible: KEYS }); },
   story() { closeDlg(); G = null; drawStory(); show('story'); const n = $('nowCh'); if (n) n.scrollIntoView({ block: 'center' }); }, goStory(v) { goStory(+v); },
   local() { closeDlg(); G = null; drawSetup(); show('setup'); }, kind(v) { setup.k[v] = (setup.k[v] + 1) % 4; drawSetup(); }, swap(v) { do setup.f[v] = (setup.f[v] + 1) % 4; while (setup.f[v] === setup.f[1 - v]); drawSetup(); },
   rerun() { const f = G.start.fl, s = G.seats; begin({ mode: 'local', start: { seed: seedNew(), fl: [f[1], f[0]] }, seats: [s[1], s[0]] }); },
