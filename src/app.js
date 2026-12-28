@@ -159,7 +159,7 @@ function begin(o, full, from) {
   G = Object.assign({}, o, { g: D.replay(o.start, shown), log: shown, target: full, running: false, ended: false, hold: false, since: Date.now(), at: Date.now(), auto: {}, end: null });
   for (const x of ['relayBox', 'takeover', 'again']) $(x).hidden = true; $('dock').hidden = false;
   low = Math.max(0, mySeat()); store(); show('game');
-  $('gTitle').textContent = o.mode === 'story' ? `第${NUM[o.ch]}夜` : o.mode === 'road' ? `第 ${o.lvl + 1} 關` : o.mode === 'online' ? '房間 ' + o.code : o.mode === 'relay' ? '連結接力' : '同桌對決';
+  $('game').dataset.mode = o.mode; $('gTitle').textContent = o.mode === 'story' ? `第${NUM[o.ch]}夜` : o.mode === 'road' ? `第 ${o.lvl + 1} 關` : o.mode === 'online' ? '房間 ' + o.code : o.mode === 'relay' ? '連結接力' : '同桌對決';
   paint(G.g.b, true); drawAll();
   if (!me.seen) { me.seen = true; keep(); const my = G; my.hold = true; help(); $('dlg').addEventListener('close', () => { my.hold = false; if (G === my) { drawAll(); pump(); } }, { once: true }); }
   pump();
@@ -299,7 +299,7 @@ async function finish() {
   if (won || !one) bare();
   const v = Array(19).fill(-1); (won || !one ? sfx.win : sfx.lose)(); say(one ? (won ? '勝利' : '光熄滅了') : `${G.seats[w].name}獲勝`, 1900);
   if (won || !one) for (const i of [0, ...D.ALL.slice(1)]) { v[i] = i ? (i % 3 ? g.fl[w] : (g.fl[w] + 3) % 4) : 4; GFX.drop(i, v[i]); await sleep(calm.matches ? 5 : 55); if (G !== my) return; }
-  await sleep(900); if (G !== my) return; $('again').hidden = false; place(); G.end = `<div class="lead"><canvas id="keep" width="520" height="520" role="img" aria-label="這一局放過的魔法排成的玫瑰窗"></canvas><div><img src="${FACE[g.fl[hero]]}" alt=""><h2>${one ? (won ? '守住了<wbr>這扇窗' : `${esc(G.seats[w].name)}贏了`) : `${esc(G.seats[w].name)}贏了`}</h2><small>由這局的魔法拼成</small></div></div>${extra}
+  await sleep(900); if (G !== my) return; $('again').hidden = false; place(); G.end = `<div class="lead"><canvas id="keep" width="520" height="520" role="img" aria-label="這一局放過的魔法排成的玫瑰窗"></canvas><div><img src="${faceOf(w)}" alt=""><h2>${one ? (won ? '守住了<wbr>這扇窗' : `${esc(G.seats[w].name)}贏了`) : `${esc(G.seats[w].name)}贏了`}</h2><small>由這局的魔法拼成</small></div></div>${extra}
   <div class="facts"><div><b>${g.cast[hero]}</b>次施法</div><div><b>${g.best[hero]}</b>最強一擊</div><div><b>${g.round}</b>輪結束</div></div>${btn}<div class="row">${side}<button class="${btn ? 'alt' : 'main'}" data-act="${G.mode === 'online' ? 'leaveOnline' : G.mode === 'road' ? 'map' : 'toHome'}">${G.mode === 'online' ? '離開房間' : G.mode === 'road' ? '回地圖' : '回首頁'}</button></div>`; result();
   // 星星一顆顆落下：清脆一聲，迸出光點
   if (won && G.mode === 'road') $('dlg').querySelectorAll('.stars.big .on').forEach((s, k) => { glass(12 + k * 5, .12, .42 + k * .24); setTimeout(() => { if (G !== my || !s.isConnected) return; buzz(12); sparks(s, {}); setTimeout(() => s.isConnected && sparks(s, {}), 120); }, calm.matches ? 0 : 430 + k * 240); });
