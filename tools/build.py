@@ -26,6 +26,15 @@ a = sub(a, [
 (out / 'app.js').write_text(a)
 h = (src / 'index.html').read_text(); h = re.sub(r'<meta name="claude:search"[^>]*>', '<meta name="description" content="兩人回合制的彩繪玻璃魔法對決。不用帳號，傳連結就能和朋友連線玩。">\n<link rel="icon" href="icon.svg">', h, count=1)
 h = sub(h, [('<claude-share hidden><button class="ghost" type="button">分享</button></claude-share>', '<button class="ghost" type="button" data-act="shareWeb">分享</button>'), ('<script src="net.js"></script>', '<script src="peerjs.min.js"></script>\n<script src="net.js"></script>')])
-(out / 'index.html').write_text(h)
-left = [(f.name, m) for f in out.glob('*.*') if f.suffix in ('.js', '.html', '.css') for m in re.findall(r'.{0,30}claude.{0,30}', f.read_text())]
+# 全部包進一個檔案：GitHub Pages 會讓瀏覽器把每個檔案各自留十分鐘，分開放的話更新時會新舊混在一起
+h = h.replace('<link rel="stylesheet" href="style.css">', '<style>\n' + (out / 'style.css').read_text() + '</style>')
+def inline(m):
+    t = (out / m[1]).read_text(); assert '</script' not in t.lower(), m[1]; return '<script>\n' + t + '\n</script>'
+h = re.sub(r'<script src="([\w.-]+\.js)"></script>', inline, h); assert 'src="app.js"' not in h
+(out / 'index.html').write_text(h); (out / 'src').mkdir(exist_ok=True)
+for f in ['style.css', 'engine.js', 'gfx.js', 'art.js', 'story.js', 'bgm.js', 'road.js', 'foes.js', 'net.js', 'app.js', 'peerjs.min.js']: shutil.copy(out / f, out / 'src' / f)
+for f in ['style.css', 'engine.js', 'gfx.js', 'art.js', 'story.js', 'bgm.js', 'road.js', 'foes.js', 'net.js']: (out / f).unlink()
+# 手機裡留著的舊首頁會來要 app.js：請它重新載入最新的首頁
+(out / 'app.js').write_text("/* 給舊版首頁用：換成最新的首頁。現在的首頁不會載入這個檔案 */\nfetch(location.pathname, { cache: 'reload' }).then(() => { let n = 0; try { n = +sessionStorage.fresh || 0; sessionStorage.fresh = n + 1; } catch (e) {} if (n < 2) location.reload(); });\n")
+left = [(f.name, m) for f in [*out.glob('*.*'), *out.glob('src/*')] if f.suffix in ('.js', '.html', '.css') for m in re.findall(r'.{0,30}claude.{0,30}', f.read_text())]
 print('剩下提到 claude 的地方', left)

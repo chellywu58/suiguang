@@ -11,7 +11,7 @@
 ## 檔案
 
 純靜態網頁，沒有伺服器。線上房間用 [PeerJS](https://peerjs.com) 的免費公用服務配對。
-`app.js`、`net.js`、`index.html` 由 `tools/build.py` 產生，連線程式的原始檔是 `tools/net-p2p.src.js`。
+遊戲全部包在 `index.html` 一個檔案裡，由 `tools/build.py` 產生；分開的程式碼放在 `src/`。`app.js` 只負責把手機裡留著的舊首頁換成新的。連線程式的原始檔是 `tools/net-p2p.src.js`。
 
 ## 授權
 
